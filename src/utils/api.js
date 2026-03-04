@@ -553,31 +553,29 @@ export async function apiSyncDriveMapping(id) {
         }
     }
 
-    // Refresh the session to ensure we have a fresh JWT before calling the Edge Function
-    const { data: { session }, error: refreshError } = await supabase.auth.refreshSession();
-    if (refreshError) {
-        console.warn('[apiSyncDriveMapping] Session refresh failed:', refreshError);
-        // Continue anyway if we still have a cached session, but the refresh failure is a bad sign
+    // Ensure session is loaded before API calls
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+        console.warn('[apiSyncDriveMapping] No active session, redirecting to login');
+        window.location.href = '/login';
+        return;
     }
 
-    console.log('[apiSyncDriveMapping] Attempting sync for mapping:', id);
-    console.log('[apiSyncDriveMapping] User email:', session?.user?.email);
-    console.log('[apiSyncDriveMapping] Auth Role in JWT:', session?.user?.role);
+    console.log('[apiSyncDriveMapping] Triggering sync for mapping:', id);
 
+    // Call the drive-sync Edge Function with explicit Authorization header
     const { data, error: invokeError } = await supabase.functions.invoke('drive-sync', {
-        body: { mapping_id: id }
+        body: { mapping_id: id },
+        headers: {
+            Authorization: `Bearer ${session.access_token}`
+        }
     });
 
     if (invokeError) {
-        console.error('[apiSyncDriveMapping] Invoke error details:', {
-            message: invokeError.message,
-            status: invokeError.status,
-            name: invokeError.name
-        });
+        console.error('[apiSyncDriveMapping] Invoke error:', invokeError);
         throw invokeError;
     }
 
-    console.log('[apiSyncDriveMapping] Sync success:', data);
     return { success: true, ...data };
 }
 

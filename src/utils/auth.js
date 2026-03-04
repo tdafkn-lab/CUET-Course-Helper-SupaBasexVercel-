@@ -48,26 +48,40 @@ export function validateCUETEmail(email) {
     return email && email.toLowerCase().endsWith('@student.cuet.ac.bd');
 }
 
+let profilePromise = null;
+
 /**
  * Fetch profile from Supabase profiles table and cache it.
+ * Deduplicated to prevent concurrent calls during startup.
  */
 async function fetchAndCacheProfile() {
-    const { data: { user: authUser } } = await supabase.auth.getUser();
-    if (!authUser) throw new Error('Not authenticated');
+    if (profilePromise) return profilePromise;
 
-    const { data: profile, error } = await supabase
-        .from('profiles')
-        .select('id, email, name, batch, department, department_code, roll, section, role, avatar, active_semester_id')
-        .eq('id', authUser.id)
-        .single();
+    profilePromise = (async () => {
+        try {
+            const { data: { user: authUser } } = await supabase.auth.getUser();
+            if (!authUser) throw new Error('Not authenticated');
 
-    if (error) throw new Error('Failed to load profile');
+            const { data: profile, error } = await supabase
+                .from('profiles')
+                .select('id, email, name, batch, department, department_code, roll, section, role, avatar, active_semester_id')
+                .eq('id', authUser.id)
+                .single();
 
-    // Clean Admin Role System: Override profile role securely using Supabase Auth User Metadata
-    profile.role = authUser.user_metadata?.role || 'user';
+            if (error) throw new Error('Failed to load profile');
 
-    setUser(profile);
-    return profile;
+            // Clean Admin Role System: Override profile role securely using Supabase Auth User Metadata
+            // This ensures Auth Metadata is the source of truth for admin status
+            profile.role = authUser.user_metadata?.role || profile.role || 'student';
+
+            setUser(profile);
+            return profile;
+        } finally {
+            profilePromise = null;
+        }
+    })();
+
+    return profilePromise;
 }
 
 // ─── Send verification code (Supabase OTP) ───

@@ -387,6 +387,13 @@ function renderSystemTools(el) {
     statusEl.innerHTML = '<span style="color:var(--warning)"><i class="fas fa-circle-notch fa-spin"></i> Sync running... this may take 1-2 minutes.</span>';
 
     try {
+      // Ensure Supabase session is loaded before any API calls - as requested
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        navigate('/login');
+        return;
+      }
+
       // Trigger sync for all mappings via Edge Function
       const { data: maps } = await supabase.from('drive_mappings').select('id');
       for (const m of (maps || [])) { await apiSyncDriveMapping(m.id); }

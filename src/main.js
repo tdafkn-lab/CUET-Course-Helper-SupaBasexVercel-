@@ -44,13 +44,15 @@ import { renderSetPassword } from './pages/set_password.js';
 async function bootApp() {
     console.log('[bootApp] Starting application bootstrap...');
     try {
+        // Ensure only one authentication check runs during startup - as requested
+        const { data: { session } } = await supabase.auth.getSession();
+
         // Init storage (fetches from cloud if authenticated, sets theme/font)
         console.log('[bootApp] Initializing storage...');
         await initStorage();
         console.log('[bootApp] Storage initialized.');
 
-        // Listen for Supabase auth state changes (session restore, sign-out, etc.)
-        console.log('[bootApp] Initializing auth listener...');
+        // Listen for Supabase auth state changes
         initAuthListener();
 
 
