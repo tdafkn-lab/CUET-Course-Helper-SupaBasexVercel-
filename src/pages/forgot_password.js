@@ -12,12 +12,12 @@ export function renderForgotPassword() {
 
     app.innerHTML = `
         <div class="login-page">
-            <div class="login-container">
-                <div class="login-logo">
-                    <img src="/logo.webp" alt="CUET Course Helper Logo" style="width: 64px; height: 64px; margin-bottom: 1rem; border-radius: 12px;" onerror="this.src='/vite.svg'" />
-                    <h1 style="color: var(--text-primary); margin-bottom: 0.5rem; font-size: 1.5rem;">Reset Password</h1>
-                    <p style="color: var(--text-tertiary); font-size: 0.9rem;">Enter your CUET email to receive a reset link.</p>
+            <div class="login-card">
+                <div class="login-logo" style="background: transparent; box-shadow: none;">
+                    <img src="/cuet_logo.png" alt="CUET Course Helper Logo" style="width: 100px; height: auto;" onerror="this.src='/vite.svg'" />
                 </div>
+                <h1 class="login-title">Reset Password</h1>
+                <p class="login-subtitle">Enter your CUET email to receive a reset link.</p>
 
                 <form id="forgot-password-form" class="login-form">
                     <div class="form-group">
@@ -60,7 +60,7 @@ export function renderForgotPassword() {
             if (res.success) {
                 app.innerHTML = `
                     <div class="login-page">
-                        <div class="login-container" style="text-align: center;">
+                        <div class="login-card" style="text-align: center;">
                             <i class="fas fa-envelope-open-text" style="font-size: 3rem; color: var(--accent-primary); margin-bottom: 1rem;"></i>
                             <h2 style="margin-bottom: 1rem; color: var(--text-primary);">Check your inbox</h2>
                             <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.5;">

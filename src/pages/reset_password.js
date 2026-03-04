@@ -7,12 +7,12 @@ export function renderResetPassword() {
 
     app.innerHTML = `
         <div class="login-page">
-            <div class="login-container">
-                <div class="login-logo">
-                    <img src="/logo.webp" alt="CUET Course Helper Logo" style="width: 64px; height: 64px; margin-bottom: 1rem; border-radius: 12px;" onerror="this.src='/vite.svg'" />
-                    <h1 style="color: var(--text-primary); margin-bottom: 0.5rem; font-size: 1.5rem;">Set New Password</h1>
-                    <p style="color: var(--text-tertiary); font-size: 0.9rem;">Please enter your new password below.</p>
+            <div class="login-card">
+                <div class="login-logo" style="background: transparent; box-shadow: none;">
+                    <img src="/cuet_logo.png" alt="CUET Course Helper Logo" style="width: 100px; height: auto;" onerror="this.src='/vite.svg'" />
                 </div>
+                <h1 class="login-title">Set New Password</h1>
+                <p class="login-subtitle">Please enter your new password below.</p>
 
                 <form id="reset-password-form" class="login-form">
                     <div class="form-group">

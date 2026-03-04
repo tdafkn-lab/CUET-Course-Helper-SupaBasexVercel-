@@ -30,17 +30,14 @@ import { renderSetPassword } from './pages/set_password.js';
     if (hash && (hash.includes('access_token=') || hash.includes('type='))) {
         try {
             await handleAuthCallback(hash);
+            // Replace the messy auth hash with a clean state before booting
+            window.history.replaceState(null, '', window.location.pathname);
         } catch (e) {
             console.error('Auth callback failed:', e);
         }
-        // Replace the auth hash with the dashboard route
-        window.history.replaceState(null, '', '/dashboard');
-        // Let the router render the new page
-        navigate('/dashboard', true);
-        return;
     }
 
-    // Normal boot — only runs if NOT an auth callback
+    // Always boot the application (registers routes, renders layout)
     bootApp();
 })();
 
