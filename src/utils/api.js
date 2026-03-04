@@ -538,21 +538,6 @@ export async function apiDeleteDriveMapping(id) {
 }
 
 export async function apiSyncDriveMapping(id) {
-    // Check sync cooldown (3 days)
-    const { data: mapping, error: mapErr } = await supabase
-        .from('drive_mappings')
-        .select('last_synced_at')
-        .eq('id', id)
-        .single();
-    if (!mapErr && mapping?.last_synced_at) {
-        const lastSync = new Date(mapping.last_synced_at);
-        const now = new Date();
-        const diffDays = (now - lastSync) / (1000 * 60 * 60 * 24);
-        if (diffDays < 3) {
-            throw new Error(`Drive already synced recently. Last sync: ${lastSync.toLocaleString()}. Try again after 3 days.`);
-        }
-    }
-
     // Ensure session is loaded before API calls
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
