@@ -11,6 +11,7 @@ import {
   apiGetDriveMappings, apiAddDriveMapping, apiDeleteDriveMapping
 } from '../utils/api.js';
 import { showToast } from '../utils/ui.js';
+import { navigate } from '../utils/router.js';
 
 export function renderAdmin(container, params = {}) {
   const { tab = 'submissions' } = params;
@@ -394,10 +395,14 @@ function renderSystemTools(el) {
         return;
       }
 
-      // Trigger sync for all mappings via Edge Function
+      // Trigger sync for all mappings via Edge Function (in parallel)
       const { data: maps } = await supabase.from('drive_mappings').select('id');
-      for (const m of (maps || [])) { await apiSyncDriveMapping(m.id); }
-      const res = { success: true, message: `Synced ${(maps || []).length} mappings` };
+      const results = await Promise.allSettled(
+        (maps || []).map(m => apiSyncDriveMapping(m.id))
+      );
+      const succeeded = results.filter(r => r.status === 'fulfilled').length;
+      const failed = results.filter(r => r.status === 'rejected').length;
+      const res = { success: true, message: `Synced ${succeeded} mapping(s)${failed ? `, ${failed} failed` : ''}` };
       if (res.success) {
         statusEl.innerHTML = `<span style="color:var(--success)"><i class="fas fa-check-circle"></i> ${res.message}</span>`;
         showToast('Google Drive Sync Complete');

@@ -108,49 +108,29 @@ export async function apiVerifyCode(email, code) {
     const formattedEmail = email.toLowerCase().trim();
     const formattedCode = code.trim();
 
-    console.log(`[Auth] Starting verification for ${formattedEmail}`);
+    console.log(`[Auth] Verifying OTP for ${formattedEmail}`);
 
-    // Verification Types to probe
-    // 1. 'email' - Standard for existing users
-    // 2. 'signup' - Standard for new unverified users
-    // 3. 'magiclink' - Required if template is "Magic Link" but code is used
-    // 4. 'invite' - If user was created by admin
-    const types = ['email', 'signup', 'magiclink', 'invite'];
+    // signInWithOtp always uses type 'email' for both new and existing users.
+    // IMPORTANT: Do NOT try multiple types — each failed attempt consumes the
+    // OTP token on the server side, causing subsequent attempts to fail.
+    const { data, error } = await supabase.auth.verifyOtp({
+        email: formattedEmail,
+        token: formattedCode,
+        type: 'email'
+    });
 
-    let lastError = null;
-
-    for (const type of types) {
-        try {
-            console.log(`[Auth] Probing type: ${type}`);
-            const { data, error } = await supabase.auth.verifyOtp({
-                email: formattedEmail,
-                token: formattedCode,
-                type: type
-            });
-
-            if (!error && data?.session) {
-                console.log(`[Auth] SUCCESS with type: ${type}`);
-                await fetchAndCacheProfile();
-                return { success: true, verified: true, user: getUser() };
-            }
-
-            if (error) {
-                console.warn(`[Auth] type:${type} failed:`, error.message);
-                lastError = error;
-
-                // If the error is not one that suggests we should try another type, 
-                // we could stop, but let's be exhaustive.
-                // However, "Email not confirmed" or "User not found" might be definitive.
-            }
-        } catch (e) {
-            console.error(`[Auth] Exception during type:${type}:`, e);
-            lastError = e;
-        }
+    if (error) {
+        console.error('[Auth] OTP verification failed:', error.message);
+        throw new Error(error.message || 'Invalid or expired verification code');
     }
 
-    // If we reach here, all types failed.
-    console.error('[Auth] All verification attempts failed.');
-    throw new Error(lastError?.message || 'Invalid or expired verification code');
+    if (!data?.session) {
+        throw new Error('Verification failed — no session created');
+    }
+
+    console.log('[Auth] OTP verification successful');
+    await fetchAndCacheProfile();
+    return { success: true, verified: true, user: getUser() };
 }
 
 // ─── Register with email + password ───

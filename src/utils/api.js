@@ -541,9 +541,15 @@ export async function apiDeleteDriveMapping(id) {
 export async function apiSyncDriveMapping(id) {
     console.log('[apiSyncDriveMapping] Triggering sync for mapping:', id);
 
-    const { data, error } = await supabase.functions.invoke('drive-sync', {
+    // Race against a 2-minute timeout to prevent indefinite hangs
+    const syncPromise = supabase.functions.invoke('drive-sync', {
         body: { mapping_id: id }
     });
+    const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Sync timed out after 2 minutes')), 120000)
+    );
+
+    const { data, error } = await Promise.race([syncPromise, timeoutPromise]);
 
     if (error) {
         console.error('[apiSyncDriveMapping] Error:', error);
@@ -590,7 +596,8 @@ export async function apiGetDriveFiles() {
         .from('drive_files')
         .select('id, file_name, file_id, is_folder, parent_file_id, mapping_id')
         .in('mapping_id', mappingIds)
-        .order('file_name');
+        .order('file_name')
+        .limit(100000);
 
     const filesByMapping = {};
     for (const f of (allFiles || [])) {
