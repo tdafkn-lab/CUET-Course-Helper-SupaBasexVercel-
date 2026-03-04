@@ -1173,12 +1173,15 @@ async function renderDriveMapping(el) {
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
 
     try {
-      const { apiAddDriveMapping } = await import('../utils/api.js');
+      const url = el.querySelector('#map-url').value;
+      const folderIdMatch = url.match(/[-\w]{25,}/);
+      if (!folderIdMatch) throw new Error('Invalid Google Drive Folder URL. Could not find Folder ID.');
+
       const data = {
         department_id: el.querySelector('#map-dept').value,
         batch: el.querySelector('#map-batch').value,
         semester: el.querySelector('#map-sem').value,
-        folder_url: el.querySelector('#map-url').value
+        folder_id: folderIdMatch[0]
       };
 
       const res = await apiAddDriveMapping(data);

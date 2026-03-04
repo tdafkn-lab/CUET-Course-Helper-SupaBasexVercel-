@@ -19,89 +19,64 @@ export function renderLoginPage() {
         <p class="login-subtitle">Your centralized academic hub for Chittagong University of Engineering & Technology</p>
         
         <!-- Tab Switcher -->
-        <div class="login-tabs">
+        <div class="login-tabs" id="auth-tabs">
           <button class="login-tab active" data-tab="signin">Sign In</button>
           <button class="login-tab" data-tab="register">Register</button>
         </div>
 
-        <!-- SIGN IN Panel -->
-        <div class="login-panel" id="panel-signin">
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <div class="form-group" style="margin-bottom:0">
-              <input type="email" class="form-input" id="login-email" placeholder="u2403119@student.cuet.ac.bd" />
-            </div>
-            <div class="form-group" style="margin-bottom:0">
-              <input type="password" class="form-input" id="login-password" placeholder="Password" />
+        <!-- AUTH PANELS -->
+        <div id="auth-panels">
+          <!-- Step 1: Input (Email or Email+Name) -->
+          <div class="login-panel" id="step-input">
+            <div id="signin-fields">
+              <div class="form-group">
+                <input type="email" class="form-input" id="login-email" placeholder="u2403119@student.cuet.ac.bd" />
+              </div>
             </div>
             
-            <div style="text-align: right; margin-top: -8px;">
-              <a href="#" id="link-forgot-password" style="font-size: 0.8rem; color: var(--accent-primary); text-decoration: none;">Forgot Password?</a>
+            <div id="register-fields" style="display:none">
+              <div class="form-group">
+                <input type="text" class="form-input" id="reg-name" placeholder="Full Name (e.g. Asif Mahmud)" />
+              </div>
+              <div class="form-group" style="margin-top:10px">
+                <input type="email" class="form-input" id="reg-email" placeholder="u2403119@student.cuet.ac.bd" />
+              </div>
             </div>
 
-            <button class="btn btn-primary" id="btn-login" style="width:100%">
-              <i class="fas fa-sign-in-alt"></i> Sign In
+            <button class="btn btn-primary" id="btn-continue" style="width:100%">
+              <i class="fas fa-paper-plane"></i> Continue
+            </button>
+
+            <div class="login-divider">or</div>
+
+            <button class="btn btn-secondary google-btn" id="btn-google-login" style="width: 100%; justify-content: center; background: white; color: black; border: 1px solid #ddd;">
+              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; margin-right: 8px;">
+              Continue with Google
             </button>
           </div>
 
-          <div class="login-divider">or</div>
-
-          <button class="btn btn-secondary google-btn" id="btn-google-login" style="width: 100%; justify-content: center; background: white; color: black; border: 1px solid #ddd;">
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; margin-right: 8px;">
-            Continue with Google
-          </button>
-        </div>
-
-        <!-- REGISTER Panel -->
-        <div class="login-panel" id="panel-register" style="display:none">
-          <!-- Step 1: Enter Email -->
-          <div class="reg-step" id="reg-step-1">
-            <p style="font-size:var(--font-sm);color:var(--text-tertiary);margin-bottom:12px">Enter your CUET student email to get started</p>
-            <div class="form-group" style="margin-bottom:0">
-              <input type="email" class="form-input" id="reg-email" placeholder="u2403119@student.cuet.ac.bd" />
-            </div>
-            <button class="btn btn-primary" id="btn-send-code" style="width:100%;margin-top:12px">
-              <i class="fas fa-paper-plane"></i> Send Verification Code
-            </button>
-          </div>
-
-          <!-- Step 2: Enter Code -->
-          <div class="reg-step" id="reg-step-2" style="display:none">
+          <!-- Step 2: OTP Verification -->
+          <div class="login-panel" id="step-otp" style="display:none">
             <p style="font-size:var(--font-sm);color:var(--text-tertiary);margin-bottom:4px">We sent a 6-digit code to</p>
-            <p style="font-size:var(--font-sm);color:var(--accent-primary);margin-bottom:12px;font-weight:600" id="reg-email-display"></p>
+            <p style="font-size:var(--font-sm);color:var(--accent-primary);margin-bottom:12px;font-weight:600" id="otp-email-display"></p>
+            
             <div class="form-group" style="margin-bottom:0">
-              <input type="text" class="form-input" id="reg-code" placeholder="Enter 6-digit code" maxlength="6" style="text-align:center;font-size:var(--font-xl);letter-spacing:8px;font-family:var(--font-mono)" />
+              <input type="text" class="form-input" id="otp-code" placeholder="000000" maxlength="6" style="text-align:center;font-size:var(--font-xl);letter-spacing:8px;font-family:var(--font-mono)" />
             </div>
-            <button class="btn btn-primary" id="btn-verify-code" style="width:100%;margin-top:12px">
-              <i class="fas fa-check-circle"></i> Verify Code
+            
+            <button class="btn btn-primary" id="btn-verify" style="width:100%;margin-top:12px">
+              <i class="fas fa-check-circle"></i> Verify & Login
             </button>
-            <button class="btn btn-ghost" id="btn-resend" style="width:100%;margin-top:4px;font-size:var(--font-xs)">
-              Didn't receive it? Resend code
-            </button>
+            
+            <div style="display:flex; gap:8px; margin-top:8px">
+              <button class="btn btn-ghost" id="btn-back" style="flex:1; font-size:var(--font-xs)">
+                <i class="fas fa-arrow-left"></i> Back
+              </button>
+              <button class="btn btn-ghost" id="btn-resend" style="flex:2; font-size:var(--font-xs)">
+                Didn't receive it? Resend
+              </button>
+            </div>
           </div>
-
-          <!-- Step 3: Set Password -->
-          <div class="reg-step" id="reg-step-3" style="display:none">
-            <p style="font-size:var(--font-sm);color:var(--text-tertiary);margin-bottom:12px">Almost there! Set up your account</p>
-            <div class="form-group" style="margin-bottom:0">
-              <input type="text" class="form-input" id="reg-name" placeholder="Your Full Name" />
-            </div>
-            <div class="form-group" style="margin-bottom:0;margin-top:10px">
-              <input type="password" class="form-input" id="reg-password" placeholder="Create Password (min 6 chars)" />
-            </div>
-            <div class="form-group" style="margin-bottom:0;margin-top:10px">
-              <input type="password" class="form-input" id="reg-confirm" placeholder="Confirm Password" />
-            </div>
-            <button class="btn btn-primary" id="btn-register" style="width:100%;margin-top:12px">
-              <i class="fas fa-user-plus"></i> Create Account
-            </button>
-          </div>
-
-          <div class="login-divider">or</div>
-
-          <button class="btn btn-secondary google-btn" id="btn-google-register" style="width: 100%; justify-content: center; background: white; color: black; border: 1px solid #ddd;">
-             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; margin-right: 8px;">
-             Sign up with Google
-          </button>
         </div>
 
         <div class="login-footer">
@@ -112,138 +87,122 @@ export function renderLoginPage() {
     </div>
   `;
 
-  // ─── Tab switching ───
-  const tabs = app.querySelectorAll('.login-tab');
-  const signinPanel = app.querySelector('#panel-signin');
-  const registerPanel = app.querySelector('#panel-register');
+  let currentTab = 'signin';
+  let emailInFlight = '';
+  let nameInFlight = '';
 
+  const tabsContainer = app.querySelector('#auth-tabs');
+  const tabs = app.querySelectorAll('.login-tab');
+  const signinFields = app.querySelector('#signin-fields');
+  const registerFields = app.querySelector('#register-fields');
+  const stepInput = app.querySelector('#step-input');
+  const stepOtp = app.querySelector('#step-otp');
+
+  const emailInput = app.querySelector('#login-email');
+  const regEmailInput = app.querySelector('#reg-email');
+  const regNameInput = app.querySelector('#reg-name');
+  const otpInput = app.querySelector('#otp-code');
+  const otpDisplay = app.querySelector('#otp-email-display');
+
+  // ─── Tab switching ───
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       tabs.forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
-      if (tab.dataset.tab === 'signin') {
-        signinPanel.style.display = 'block';
-        registerPanel.style.display = 'none';
+      currentTab = tab.dataset.tab;
+
+      if (currentTab === 'signin') {
+        signinFields.style.display = 'block';
+        registerFields.style.display = 'none';
       } else {
-        signinPanel.style.display = 'none';
-        registerPanel.style.display = 'block';
+        signinFields.style.display = 'none';
+        registerFields.style.display = 'block';
       }
     });
   });
 
-  // ─── Forgot Password Link ───
-  app.querySelector('#link-forgot-password').addEventListener('click', (e) => {
-    e.preventDefault();
-    navigate('/forgot-password');
-  });
+  // ─── Continue Button (Step 1 -> Step 2) ───
+  app.querySelector('#btn-continue').addEventListener('click', async () => {
+    const email = currentTab === 'signin' ? emailInput.value.trim() : regEmailInput.value.trim();
+    const name = currentTab === 'register' ? regNameInput.value.trim() : '';
 
-  // ─── SIGN IN: Email + Password ───
-  app.querySelector('#btn-login').addEventListener('click', async () => {
-    const email = app.querySelector('#login-email').value.trim();
-    const password = app.querySelector('#login-password').value;
-    if (!email || !password) return showError('Please fill in all fields');
-    if (!validateCUETEmail(email)) return showError('Only @student.cuet.ac.bd emails are allowed');
-
-    const btn = app.querySelector('#btn-login');
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
-
-    try {
-      await apiLogin(email, password);
-      await initStorage(); // Sync cloud data before showing dashboard
-      navigate('/dashboard');
-    } catch (err) {
-      showError(err.message);
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
-    }
-  });
-
-  // Enter key for login
-  app.querySelector('#login-password').addEventListener('keydown', e => {
-    if (e.key === 'Enter') app.querySelector('#btn-login').click();
-  });
-
-  // ─── REGISTER Step 1: Send Code ───
-  let regEmail = '';
-  app.querySelector('#btn-send-code').addEventListener('click', async () => {
-    const email = app.querySelector('#reg-email').value.trim();
     if (!email) return showError('Please enter your email');
     if (!validateCUETEmail(email)) return showError('Only @student.cuet.ac.bd emails are allowed');
+    if (currentTab === 'register' && !name) return showError('Please enter your full name');
 
-    const btn = app.querySelector('#btn-send-code');
+    const btn = app.querySelector('#btn-continue');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending code...';
 
     try {
-      await apiSendCode(email);
-      regEmail = email;
-      app.querySelector('#reg-email-display').textContent = email;
-      app.querySelector('#reg-step-1').style.display = 'none';
-      app.querySelector('#reg-step-2').style.display = 'block';
+      // If registering, we pass the name metadata
+      if (currentTab === 'register') {
+        const { error } = await supabase.auth.signInWithOtp({
+          email: email.toLowerCase(),
+          options: {
+            shouldCreateUser: true,
+            data: { full_name: name, name: name }
+          }
+        });
+        if (error) throw error;
+      } else {
+        // Sign in normally
+        await apiSendCode(email);
+      }
+
+      emailInFlight = email;
+      nameInFlight = name;
+      otpDisplay.textContent = email;
+
+      stepInput.style.display = 'none';
+      tabsContainer.style.display = 'none';
+      stepOtp.style.display = 'block';
+
       showSuccess('Verification code sent! Check your email.');
     } catch (err) {
       showError(err.message);
+    } finally {
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Verification Code';
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Continue';
     }
   });
 
-  // ─── REGISTER Step 2: Verify Code ───
-  app.querySelector('#btn-verify-code').addEventListener('click', async () => {
-    const code = app.querySelector('#reg-code').value.trim();
+  // ─── Verify Button (Step 2) ───
+  app.querySelector('#btn-verify').addEventListener('click', async () => {
+    const code = otpInput.value.trim();
     if (!code || code.length !== 6) return showError('Please enter the 6-digit code');
 
-    const btn = app.querySelector('#btn-verify-code');
+    const btn = app.querySelector('#btn-verify');
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
 
     try {
-      await apiVerifyCode(regEmail, code);
-      app.querySelector('#reg-step-2').style.display = 'none';
-      app.querySelector('#reg-step-3').style.display = 'block';
-      showSuccess('Email verified! Now set your password.');
-    } catch (err) {
-      showError(err.message);
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-check-circle"></i> Verify Code';
-    }
-  });
-
-  // Resend code
-  app.querySelector('#btn-resend').addEventListener('click', async () => {
-    if (!regEmail) return;
-    try {
-      await apiSendCode(regEmail);
-      showSuccess('New code sent!');
-    } catch (err) {
-      showError(err.message);
-    }
-  });
-
-  // ─── REGISTER Step 3: Set Password ───
-  app.querySelector('#btn-register').addEventListener('click', async () => {
-    const name = app.querySelector('#reg-name').value.trim();
-    const password = app.querySelector('#reg-password').value;
-    const confirm = app.querySelector('#reg-confirm').value;
-
-    if (!name || !password || !confirm) return showError('Please fill in all fields');
-    if (password.length < 6) return showError('Password must be at least 6 characters');
-    if (password !== confirm) return showError('Passwords do not match');
-
-    const btn = app.querySelector('#btn-register');
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
-
-    try {
-      await apiRegister(regEmail, name, password);
-      showSuccess('Account created successfully!');
-      await initStorage(); // Sync cloud data
+      await apiVerifyCode(emailInFlight, code);
+      showSuccess('Login successful!');
+      // Sync storage then navigate
+      await initStorage();
       setTimeout(() => navigate('/dashboard'), 500);
     } catch (err) {
       showError(err.message);
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+      btn.innerHTML = '<i class="fas fa-check-circle"></i> Verify & Login';
+    }
+  });
+
+  // ─── Back Button ───
+  app.querySelector('#btn-back').addEventListener('click', () => {
+    stepOtp.style.display = 'none';
+    stepInput.style.display = 'block';
+    tabsContainer.style.display = 'flex';
+  });
+
+  // ─── Resend Code ───
+  app.querySelector('#btn-resend').addEventListener('click', async () => {
+    try {
+      await apiSendCode(emailInFlight);
+      showSuccess('New code sent!');
+    } catch (err) {
+      showError(err.message);
     }
   });
 
@@ -253,7 +212,10 @@ export function renderLoginPage() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin + '/dashboard'
+        redirectTo: window.location.origin + '/dashboard',
+        queryParams: {
+          hd: 'student.cuet.ac.bd' // Suggest CUET domain to Google
+        }
       }
     });
 
@@ -264,5 +226,10 @@ export function renderLoginPage() {
   };
 
   app.querySelector('#btn-google-login').addEventListener('click', handleGoogleLogin);
-  app.querySelector('#btn-google-register').addEventListener('click', handleGoogleLogin);
+
+  // Enter key support
+  [emailInput, regEmailInput, regNameInput].forEach(el => {
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') app.querySelector('#btn-continue').click(); });
+  });
+  otpInput.addEventListener('keydown', e => { if (e.key === 'Enter') app.querySelector('#btn-verify').click(); });
 }

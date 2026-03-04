@@ -72,22 +72,18 @@ async function fetchAndCacheProfile() {
 
 // ─── Send verification code (Supabase OTP) ───
 export async function apiSendCode(email) {
+    if (!validateCUETEmail(email)) {
+        throw new Error('Only CUET student emails are allowed (@student.cuet.ac.bd).');
+    }
+
     const { error } = await supabase.auth.signInWithOtp({
         email: email.toLowerCase(),
         options: {
-            shouldCreateUser: false, // Don't create user on send-code, just verify email
-            data: { email_intent: 'verify' }
+            shouldCreateUser: true, // Allow both login and auto-signup
         }
     });
-    // If user doesn't exist yet, we use a different approach: just send OTP for new signups
-    if (error && error.message.includes('Signups not allowed for otp')) {
-        // Try with shouldCreateUser: true for new signups
-        const { error: err2 } = await supabase.auth.signInWithOtp({
-            email: email.toLowerCase(),
-            options: { shouldCreateUser: true }
-        });
-        if (err2) throw new Error(err2.message);
-    } else if (error) {
+
+    if (error) {
         throw new Error(error.message);
     }
     return { success: true, message: 'Verification code sent to your email' };
@@ -95,13 +91,17 @@ export async function apiSendCode(email) {
 
 // ─── Verify OTP code ───
 export async function apiVerifyCode(email, code) {
-    const { error } = await supabase.auth.verifyOtp({
+    const { data, error } = await supabase.auth.verifyOtp({
         email: email.toLowerCase(),
         token: code,
         type: 'email'
     });
     if (error) throw new Error(error.message || 'Invalid verification code');
-    return { success: true, verified: true };
+
+    // After verification, we have a session. Fetch profile.
+    await fetchAndCacheProfile();
+
+    return { success: true, verified: true, user: getUser() };
 }
 
 // ─── Register with email + password ───
