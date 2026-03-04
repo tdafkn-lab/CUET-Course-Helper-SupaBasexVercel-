@@ -92,54 +92,51 @@ export async function apiSendCode(email) {
 // ─── Verify OTP code ───
 export async function apiVerifyCode(email, code) {
     const formattedEmail = email.toLowerCase().trim();
-    console.log(`[Auth] Verifying OTP for ${formattedEmail}`);
+    const formattedCode = code.trim();
 
-    // Try 'email' type first (Standard for 6-digit OTP code)
-    let { data, error } = await supabase.auth.verifyOtp({
-        email: formattedEmail,
-        token: code,
-        type: 'email'
-    });
+    console.log(`[Auth] Starting verification for ${formattedEmail}`);
 
-    // If it fails with "invalid or expired", try fallbacks.
-    // Supabase can be picky depending on whether it considers the flow 'magiclink' or 'signup'.
-    if (error && (error.message.includes('expired') || error.message.includes('invalid') || error.status === 403)) {
-        console.warn('[Auth] type:email failed, trying type:magiclink fallback');
-        const mlRetry = await supabase.auth.verifyOtp({
-            email: formattedEmail,
-            token: code,
-            type: 'magiclink'
-        });
+    // Verification Types to probe
+    // 1. 'email' - Standard for existing users
+    // 2. 'signup' - Standard for new unverified users
+    // 3. 'magiclink' - Required if template is "Magic Link" but code is used
+    // 4. 'invite' - If user was created by admin
+    const types = ['email', 'signup', 'magiclink', 'invite'];
 
-        if (!mlRetry.error) {
-            data = mlRetry.data;
-            error = null;
-            console.log('[Auth] Verified using type:magiclink');
-        } else {
-            console.warn('[Auth] type:magiclink failed, trying type:signup fallback');
-            const suRetry = await supabase.auth.verifyOtp({
+    let lastError = null;
+
+    for (const type of types) {
+        try {
+            console.log(`[Auth] Probing type: ${type}`);
+            const { data, error } = await supabase.auth.verifyOtp({
                 email: formattedEmail,
-                token: code,
-                type: 'signup'
+                token: formattedCode,
+                type: type
             });
 
-            if (!suRetry.error) {
-                data = suRetry.data;
-                error = null;
-                console.log('[Auth] Verified using type:signup');
+            if (!error && data?.session) {
+                console.log(`[Auth] SUCCESS with type: ${type}`);
+                await fetchAndCacheProfile();
+                return { success: true, verified: true, user: getUser() };
             }
+
+            if (error) {
+                console.warn(`[Auth] type:${type} failed:`, error.message);
+                lastError = error;
+
+                // If the error is not one that suggests we should try another type, 
+                // we could stop, but let's be exhaustive.
+                // However, "Email not confirmed" or "User not found" might be definitive.
+            }
+        } catch (e) {
+            console.error(`[Auth] Exception during type:${type}:`, e);
+            lastError = e;
         }
     }
 
-    if (error) {
-        console.error('[Auth] Verification failed:', error);
-        throw new Error(error.message || 'Invalid verification code');
-    }
-
-    // After verification, we have a session. Fetch profile.
-    await fetchAndCacheProfile();
-
-    return { success: true, verified: true, user: getUser() };
+    // If we reach here, all types failed.
+    console.error('[Auth] All verification attempts failed.');
+    throw new Error(lastError?.message || 'Invalid or expired verification code');
 }
 
 // ─── Register with email + password ───
