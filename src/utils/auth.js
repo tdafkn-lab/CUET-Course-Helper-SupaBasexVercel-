@@ -63,6 +63,9 @@ async function fetchAndCacheProfile() {
 
     if (error) throw new Error('Failed to load profile');
 
+    // Clean Admin Role System: Override profile role securely using Supabase Auth User Metadata
+    profile.role = authUser.user_metadata?.role || 'user';
+
     setUser(profile);
     return profile;
 }
