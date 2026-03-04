@@ -504,17 +504,14 @@ export async function apiGetDriveMappings() {
         return { success: true, mappings: [] };
     }
 
-    // Get file counts for all mappings in one query (eliminates N+1)
-    const mappingIds = mappings.map(m => m.id);
-    const { data: allFiles } = await supabase
-        .from('drive_files')
-        .select('mapping_id')
-        .in('mapping_id', mappingIds)
-        .limit(100000); // Support up to 100k files total for accurate counts in admin panel
-
+    // Get file counts efficiently using Supabase count API (no data transfer)
     const countMap = {};
-    for (const f of (allFiles || [])) {
-        countMap[f.mapping_id] = (countMap[f.mapping_id] || 0) + 1;
+    for (const m of mappings) {
+        const { count } = await supabase
+            .from('drive_files')
+            .select('id', { count: 'exact', head: true })
+            .eq('mapping_id', m.id);
+        countMap[m.id] = count || 0;
     }
 
     const enriched = mappings.map(m => ({
