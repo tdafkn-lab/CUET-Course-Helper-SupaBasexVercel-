@@ -175,6 +175,8 @@ export function initAuthListener() {
                 await supabase.auth.signOut();
                 localStorage.removeItem(AUTH_KEY);
                 console.warn('Non-CUET email blocked:', email);
+                alert("Access Denied: Only @student.cuet.ac.bd emails are allowed on this platform.");
+                window.location.href = '/login';
                 return;
             }
             try {
@@ -210,6 +212,16 @@ export async function handleAuthCallback(hash) {
             throw error;
         }
 
+        // Domain block check
+        const { data: userData } = await supabase.auth.getUser();
+        if (userData?.user?.email && !validateCUETEmail(userData.user.email)) {
+            await supabase.auth.signOut();
+            localStorage.removeItem(AUTH_KEY);
+            alert("Access Denied: Only @student.cuet.ac.bd emails are allowed.");
+            window.location.href = '/login';
+            throw new Error('Unauthorized email domain');
+        }
+
         // Fetch and cache the user profile
         await fetchAndCacheProfile();
         console.log('Auth callback: session established successfully');
@@ -218,6 +230,14 @@ export async function handleAuthCallback(hash) {
         const { data, error } = await supabase.auth.getSession();
         if (error) throw error;
         if (data?.session) {
+            const email = data.session.user?.email;
+            if (email && !validateCUETEmail(email)) {
+                await supabase.auth.signOut();
+                localStorage.removeItem(AUTH_KEY);
+                alert("Access Denied: Only @student.cuet.ac.bd emails are allowed.");
+                window.location.href = '/login';
+                throw new Error('Unauthorized email domain');
+            }
             await fetchAndCacheProfile();
         }
     }
