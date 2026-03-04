@@ -707,7 +707,7 @@ export async function apiDriveBrowse(mappingId, parentId) {
             .select('file_name, file_id, parent_file_id')
             .eq('file_id', parentId)
             .eq('mapping_id', mappingId)
-            .single();
+            .maybeSingle();
         parentInfo = p;
     }
 
@@ -716,7 +716,7 @@ export async function apiDriveBrowse(mappingId, parentId) {
         .from('drive_mappings')
         .select('semester')
         .eq('id', mappingId)
-        .single();
+        .maybeSingle();
 
     return { success: true, files: files || [], parentInfo, semester: mapping?.semester };
 }

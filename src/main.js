@@ -184,7 +184,7 @@ async function bootApp() {
                 async function ensureFileItems() {
                     if (fileItemsLoaded) return;
                     try {
-                        const { apiGetDriveFiles, apiDriveBrowse } = await import('./utils/api.js');
+                        const { apiGetDriveFiles } = await import('./utils/api.js');
                         const driveRes = await apiGetDriveFiles();
                         if (!driveRes?.success || !driveRes.semesters) return;
 
@@ -199,27 +199,46 @@ async function bootApp() {
                                     params: { mappingId: sem.mappingId, folderId: sub.file_id, folderName: sub.file_name },
                                     keywords: (sub.file_name + ' ' + sem.semester).toLowerCase()
                                 });
-
-                                // Load files inside each subject for deep search
-                                try {
-                                    const browse = await apiDriveBrowse(sem.mappingId, sub.file_id);
-                                    if (browse?.success && browse.files) {
-                                        for (const f of browse.files) {
-                                            if (!f.is_folder) {
-                                                fileItems.push({
-                                                    label: f.file_name,
-                                                    detail: sub.file_name + ' · ' + sem.semester,
-                                                    icon: 'fa-solid fa-file-lines',
-                                                    page: 'materials',
-                                                    params: { mappingId: sem.mappingId, folderId: sub.file_id, folderName: sub.file_name },
-                                                    keywords: (f.file_name + ' ' + sub.file_name + ' ' + sem.semester).toLowerCase()
-                                                });
-                                            }
-                                        }
-                                    }
-                                } catch (_) { /* skip if browse fails */ }
                             }
                         }
+
+                        // Fetch ALL non-folder files in one go to prevent connection exhaustion 
+                        // (instead of querying apiDriveBrowse concurrently for 100+ subjects)
+                        const { data: allFiles } = await supabase
+                            .from('drive_files')
+                            .select('file_name, file_id, mapping_id, parent_file_id')
+                            .eq('is_folder', false)
+                            .limit(2000);
+
+                        if (allFiles) {
+                            for (const f of allFiles) {
+                                // Find parent mapping to get semester and subject name for rich display
+                                let parentSubName = '';
+                                let semName = '';
+                                for (const sem of driveRes.semesters) {
+                                    if (sem.mappingId === f.mapping_id) {
+                                        semName = sem.semester;
+                                        const parentSub = sem.subjects.find(s => s.file_id === f.parent_file_id);
+                                        if (parentSub) {
+                                            parentSubName = parentSub.file_name;
+                                        } else {
+                                            parentSubName = "Nested File";
+                                        }
+                                        break;
+                                    }
+                                }
+
+                                fileItems.push({
+                                    label: f.file_name,
+                                    detail: parentSubName ? (parentSubName + ' · ' + semName) : semName,
+                                    icon: 'fa-solid fa-file-lines',
+                                    page: 'materials',
+                                    params: { mappingId: f.mapping_id, folderId: f.parent_file_id || '', folderName: parentSubName },
+                                    keywords: (f.file_name + ' ' + parentSubName + ' ' + semName).toLowerCase()
+                                });
+                            }
+                        }
+
                         fileItemsLoaded = true;
                     } catch (_) { /* silently fail */ }
                 }
