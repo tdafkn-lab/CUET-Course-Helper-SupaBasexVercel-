@@ -184,3 +184,38 @@ export function initAuthListener() {
         }
     });
 }
+
+/**
+ * Handle Supabase auth callback from magic link / email confirmation.
+ * Supabase puts tokens in the URL hash: #access_token=...&refresh_token=...&type=signup
+ * This must be called BEFORE the hash-based router starts.
+ */
+export async function handleAuthCallback(hash) {
+    // Parse the hash fragment into key-value pairs
+    const params = new URLSearchParams(hash.replace('#', ''));
+    const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token');
+
+    if (accessToken && refreshToken) {
+        // Set the session using the tokens from the magic link
+        const { error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+        });
+        if (error) {
+            console.error('Failed to set session from auth callback:', error);
+            throw error;
+        }
+
+        // Fetch and cache the user profile
+        await fetchAndCacheProfile();
+        console.log('Auth callback: session established successfully');
+    } else {
+        // If no tokens, just let Supabase try to detect the session from the hash
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        if (data?.session) {
+            await fetchAndCacheProfile();
+        }
+    }
+}
