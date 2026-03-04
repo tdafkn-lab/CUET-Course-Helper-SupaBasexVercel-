@@ -682,7 +682,8 @@ export async function apiDriveBrowse(mappingId, parentId) {
 
     const { data: files, error } = await query
         .order('is_folder', { ascending: false })
-        .order('file_name');
+        .order('file_name')
+        .limit(10000);
     check(error, 'Failed to browse files');
 
     // Get parent info for breadcrumbs

@@ -242,8 +242,8 @@ export async function renderDashboard(container) {
       });
     });
 
-    initFlappyBird();
-    initGroupChat();
+    try { initFlappyBird(); } catch (e) { console.warn('[Dashboard] FlappyBird init failed:', e); }
+    try { initGroupChat(); } catch (e) { console.warn('[Dashboard] GroupChat init failed:', e); }
 
   } catch (err) {
     container.innerHTML = `

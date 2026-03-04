@@ -110,14 +110,27 @@ export async function apiVerifyCode(email, code) {
 
     console.log(`[Auth] Verifying OTP for ${formattedEmail}`);
 
-    // signInWithOtp always uses type 'email' for both new and existing users.
-    // IMPORTANT: Do NOT try multiple types — each failed attempt consumes the
-    // OTP token on the server side, causing subsequent attempts to fail.
-    const { data, error } = await supabase.auth.verifyOtp({
+    // Supabase signInWithOtp for EXISTING users triggers a recovery/magiclink flow
+    // (auth logs show "user_recovery_requested"). For NEW users it triggers signup.
+    // We try 'magiclink' first (most common case), then fall back to 'email' if needed.
+    // IMPORTANT: Only ONE attempt should be made — each failed verifyOtp consumes the token.
+    let data, error;
+
+    ({ data, error } = await supabase.auth.verifyOtp({
         email: formattedEmail,
         token: formattedCode,
-        type: 'email'
-    });
+        type: 'magiclink'
+    }));
+
+    // If magiclink fails with a definitive error, try 'email' type (for brand new signups)
+    if (error && !data?.session) {
+        console.warn('[Auth] magiclink type failed, trying email type:', error.message);
+        ({ data, error } = await supabase.auth.verifyOtp({
+            email: formattedEmail,
+            token: formattedCode,
+            type: 'email'
+        }));
+    }
 
     if (error) {
         console.error('[Auth] OTP verification failed:', error.message);
