@@ -553,16 +553,31 @@ export async function apiSyncDriveMapping(id) {
         }
     }
 
-    // Call the drive-sync Edge Function using the official invoke method
+    // Refresh the session to ensure we have a fresh JWT before calling the Edge Function
+    const { data: { session }, error: refreshError } = await supabase.auth.refreshSession();
+    if (refreshError) {
+        console.warn('[apiSyncDriveMapping] Session refresh failed:', refreshError);
+        // Continue anyway if we still have a cached session, but the refresh failure is a bad sign
+    }
+
+    console.log('[apiSyncDriveMapping] Attempting sync for mapping:', id);
+    console.log('[apiSyncDriveMapping] User email:', session?.user?.email);
+    console.log('[apiSyncDriveMapping] Auth Role in JWT:', session?.user?.role);
+
     const { data, error: invokeError } = await supabase.functions.invoke('drive-sync', {
         body: { mapping_id: id }
     });
 
     if (invokeError) {
-        console.error('[apiSyncDriveMapping] Invoke error:', invokeError);
+        console.error('[apiSyncDriveMapping] Invoke error details:', {
+            message: invokeError.message,
+            status: invokeError.status,
+            name: invokeError.name
+        });
         throw invokeError;
     }
 
+    console.log('[apiSyncDriveMapping] Sync success:', data);
     return { success: true, ...data };
 }
 
