@@ -553,20 +553,17 @@ export async function apiSyncDriveMapping(id) {
         }
     }
 
-    // Call the drive-sync Edge Function
-    const { data: { session } } = await supabase.auth.getSession();
-    const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/drive-sync`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session?.access_token}`,
-            'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY
-        },
-        body: JSON.stringify({ mapping_id: id })
+    // Call the drive-sync Edge Function using the official invoke method
+    const { data, error: invokeError } = await supabase.functions.invoke('drive-sync', {
+        body: { mapping_id: id }
     });
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.error || 'Sync failed');
-    return { success: true, ...result };
+
+    if (invokeError) {
+        console.error('[apiSyncDriveMapping] Invoke error:', invokeError);
+        throw invokeError;
+    }
+
+    return { success: true, ...data };
 }
 
 export async function apiGetSyncStatus() {
