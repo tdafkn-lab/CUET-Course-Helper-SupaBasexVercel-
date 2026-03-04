@@ -4,7 +4,12 @@
 
 import { getUser } from '../utils/auth.js';
 import { supabase } from '../utils/supabase.js';
-import { apiGetSectionRules, apiUpdateSectionRule, apiAddSectionRule, apiDeleteSectionRule, apiGetUsers, apiGetAnnouncements, apiSyncDriveMapping } from '../utils/api.js';
+import {
+  apiGetSectionRules, apiUpdateSectionRule, apiAddSectionRule, apiDeleteSectionRule,
+  apiGetUsers, apiGetAnnouncements, apiSyncDriveMapping, apiGetSyncStatus,
+  apiUploadRoutines, apiGetAdminCRs, apiDeleteCR, apiAddCR,
+  apiGetDriveMappings, apiAddDriveMapping, apiDeleteDriveMapping
+} from '../utils/api.js';
 import { showToast } from '../utils/ui.js';
 
 export function renderAdmin(container, params = {}) {
@@ -354,7 +359,6 @@ function renderSystemTools(el) {
   const syncInfoEl = el.querySelector('#sync-info');
   (async () => {
     try {
-      const { apiGetSyncStatus } = await import('../utils/api.js');
       const data = await apiGetSyncStatus();
       if (data.lastSync) {
         const time = data.lastSync.completed_at ? new Date(data.lastSync.completed_at).toLocaleString() : 'N/A';
@@ -661,8 +665,6 @@ function renderRoutinesManager(el) {
     uploadStatus.innerHTML = '';
 
     try {
-      // Need api.js integration
-      const { apiUploadRoutines } = await import('../utils/api.js');
       const res = await apiUploadRoutines(batch, dept, pendingRoutines);
 
       if (res.success) {
@@ -758,7 +760,6 @@ async function renderCRManager(el) {
 
   async function loadCRs() {
     try {
-      const { apiGetAdminCRs } = await import('../utils/api.js');
       const res = await apiGetAdminCRs();
       if (!res.success) throw new Error('Failed to load');
 
@@ -804,7 +805,6 @@ async function renderCRManager(el) {
         btn.addEventListener('click', async () => {
           if (!confirm("Are you sure you want to delete this CR?")) return;
           try {
-            const { apiDeleteCR } = await import('../utils/api.js');
             const dr = await apiDeleteCR(btn.dataset.id);
             if (dr.success) {
               showToast('CR removed');
@@ -829,7 +829,6 @@ async function renderCRManager(el) {
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
 
     try {
-      const { apiAddCR } = await import('../utils/api.js');
       const department_code = el.querySelector('#cr-dept').value;
       const batch = el.querySelector('#cr-batch').value;
       const name = el.querySelector('#cr-name').value;
@@ -1096,7 +1095,6 @@ async function renderDriveMapping(el) {
 
   async function loadMappings() {
     try {
-      const { apiGetDriveMappings } = await import('../utils/api.js');
       const res = await apiGetDriveMappings();
       if (!res.success) throw new Error('Failed to load');
 
@@ -1137,7 +1135,6 @@ async function renderDriveMapping(el) {
       `;
 
       // Sync handlers
-      const { apiSyncDriveMapping, apiDeleteDriveMapping } = await import('../utils/api.js');
       listEl.querySelectorAll('.action-sync-mapping').forEach(btn => {
         btn.addEventListener('click', async () => {
           btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';

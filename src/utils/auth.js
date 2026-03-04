@@ -91,12 +91,50 @@ export async function apiSendCode(email) {
 
 // ─── Verify OTP code ───
 export async function apiVerifyCode(email, code) {
-    const { data, error } = await supabase.auth.verifyOtp({
-        email: email.toLowerCase(),
+    const formattedEmail = email.toLowerCase().trim();
+    console.log(`[Auth] Verifying OTP for ${formattedEmail}`);
+
+    // Try 'email' type first (Standard for 6-digit OTP code)
+    let { data, error } = await supabase.auth.verifyOtp({
+        email: formattedEmail,
         token: code,
         type: 'email'
     });
-    if (error) throw new Error(error.message || 'Invalid verification code');
+
+    // If it fails with "invalid or expired", try fallbacks.
+    // Supabase can be picky depending on whether it considers the flow 'magiclink' or 'signup'.
+    if (error && (error.message.includes('expired') || error.message.includes('invalid') || error.status === 403)) {
+        console.warn('[Auth] type:email failed, trying type:magiclink fallback');
+        const mlRetry = await supabase.auth.verifyOtp({
+            email: formattedEmail,
+            token: code,
+            type: 'magiclink'
+        });
+
+        if (!mlRetry.error) {
+            data = mlRetry.data;
+            error = null;
+            console.log('[Auth] Verified using type:magiclink');
+        } else {
+            console.warn('[Auth] type:magiclink failed, trying type:signup fallback');
+            const suRetry = await supabase.auth.verifyOtp({
+                email: formattedEmail,
+                token: code,
+                type: 'signup'
+            });
+
+            if (!suRetry.error) {
+                data = suRetry.data;
+                error = null;
+                console.log('[Auth] Verified using type:signup');
+            }
+        }
+    }
+
+    if (error) {
+        console.error('[Auth] Verification failed:', error);
+        throw new Error(error.message || 'Invalid verification code');
+    }
 
     // After verification, we have a session. Fetch profile.
     await fetchAndCacheProfile();
