@@ -56,7 +56,9 @@ export function initGroupChat() {
 
     function formatTime(dateStr) {
         try {
-            const d = new Date(dateStr + (dateStr.endsWith('Z') ? '' : 'Z'));
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return '';
             const now = new Date();
             const diffMs = now - d;
             const diffMins = Math.floor(diffMs / 60000);

@@ -142,6 +142,13 @@ export async function apiGoogleAuth(credential) {
     });
     if (error) throw new Error(error.message);
 
+    // Validate CUET email domain
+    const email = data?.user?.email;
+    if (!validateCUETEmail(email)) {
+        await supabase.auth.signOut();
+        throw new Error('Only CUET student email accounts are allowed (@student.cuet.ac.bd).');
+    }
+
     // Wait briefly for the profile trigger to complete
     await new Promise(r => setTimeout(r, 500));
 
@@ -159,6 +166,14 @@ export function getGoogleClientId() {
 export function initAuthListener() {
     supabase.auth.onAuthStateChange(async (event, session) => {
         if (event === 'SIGNED_IN' && session) {
+            // Validate CUET email domain on any sign-in (including redirect OAuth)
+            const email = session.user?.email;
+            if (email && !validateCUETEmail(email)) {
+                await supabase.auth.signOut();
+                localStorage.removeItem(AUTH_KEY);
+                console.warn('Non-CUET email blocked:', email);
+                return;
+            }
             try {
                 await fetchAndCacheProfile();
             } catch (e) {

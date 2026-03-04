@@ -98,13 +98,6 @@ registerRoute('/cr-directory', (params = {}) => {
     if (main) renderCRDirectory(main, params);
 });
 
-registerRoute('/materials', (params = {}) => {
-    if (!isAuthenticated()) { navigate('/login'); return; }
-    ensureAppLayout();
-    const main = document.getElementById('main-content');
-    if (main) renderMaterials(main, params);
-});
-
 registerRoute('/assessments', (params = {}) => {
     if (!isAuthenticated()) { navigate('/login'); return; }
     ensureAppLayout();

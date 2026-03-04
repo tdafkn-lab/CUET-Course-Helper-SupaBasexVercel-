@@ -492,24 +492,32 @@ export async function apiGetDriveMappings() {
         .order('semester');
     check(error, 'Failed to fetch drive mappings');
 
-    // Attach department names and file counts
+    // Attach department names
     const { data: depts } = await supabase.from('departments').select('code, name');
     const deptMap = {};
     (depts || []).forEach(d => { deptMap[d.code] = d.name; });
 
-    // Get file counts per mapping
-    const enriched = [];
-    for (const m of (mappings || [])) {
-        const { count } = await supabase
-            .from('drive_files')
-            .select('id', { count: 'exact', head: true })
-            .eq('mapping_id', m.id);
-        enriched.push({
-            ...m,
-            department_name: deptMap[m.department_id] || null,
-            file_count: count || 0
-        });
+    if (!mappings || mappings.length === 0) {
+        return { success: true, mappings: [] };
     }
+
+    // Get file counts for all mappings in one query (eliminates N+1)
+    const mappingIds = mappings.map(m => m.id);
+    const { data: allFiles } = await supabase
+        .from('drive_files')
+        .select('mapping_id')
+        .in('mapping_id', mappingIds);
+
+    const countMap = {};
+    for (const f of (allFiles || [])) {
+        countMap[f.mapping_id] = (countMap[f.mapping_id] || 0) + 1;
+    }
+
+    const enriched = mappings.map(m => ({
+        ...m,
+        department_name: deptMap[m.department_id] || null,
+        file_count: countMap[m.id] || 0
+    }));
     return { success: true, mappings: enriched };
 }
 
@@ -527,6 +535,21 @@ export async function apiDeleteDriveMapping(id) {
 }
 
 export async function apiSyncDriveMapping(id) {
+    // Check sync cooldown (3 days)
+    const { data: mapping, error: mapErr } = await supabase
+        .from('drive_mappings')
+        .select('last_synced_at')
+        .eq('id', id)
+        .single();
+    if (!mapErr && mapping?.last_synced_at) {
+        const lastSync = new Date(mapping.last_synced_at);
+        const now = new Date();
+        const diffDays = (now - lastSync) / (1000 * 60 * 60 * 24);
+        if (diffDays < 3) {
+            throw new Error(`Drive already synced recently. Last sync: ${lastSync.toLocaleString()}. Try again after 3 days.`);
+        }
+    }
+
     // Call the drive-sync Edge Function
     const { data: { session } } = await supabase.auth.getSession();
     const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/drive-sync`, {
@@ -568,42 +591,45 @@ export async function apiGetDriveFiles() {
         .order('semester');
     check(error, 'Failed to fetch resources');
 
+    if (!mappings || mappings.length === 0) {
+        return { success: true, semesters: [] };
+    }
+
+    // Fetch ALL files for these mappings in one query (eliminates N+1)
+    const mappingIds = mappings.map(m => m.id);
+    const { data: allFiles } = await supabase
+        .from('drive_files')
+        .select('id, file_name, file_id, is_folder, parent_file_id, mapping_id')
+        .in('mapping_id', mappingIds)
+        .order('file_name');
+
+    const filesByMapping = {};
+    for (const f of (allFiles || [])) {
+        if (!filesByMapping[f.mapping_id]) filesByMapping[f.mapping_id] = [];
+        filesByMapping[f.mapping_id].push(f);
+    }
+
     const semesters = [];
-    for (const m of (mappings || [])) {
-        // Get top-level subject folders
-        const { data: subjects } = await supabase
-            .from('drive_files')
-            .select('id, file_name, file_id, is_folder')
-            .eq('mapping_id', m.id)
-            .is('parent_file_id', null)
-            .eq('is_folder', true)
-            .order('file_name');
+    for (const m of mappings) {
+        const files = filesByMapping[m.id] || [];
 
-        // Get child counts for each subject
-        const enrichedSubjects = [];
-        for (const sub of (subjects || [])) {
-            const { count } = await supabase
-                .from('drive_files')
-                .select('id', { count: 'exact', head: true })
-                .eq('mapping_id', m.id)
-                .eq('parent_file_id', sub.file_id);
-            enrichedSubjects.push({ ...sub, child_count: count || 0 });
-        }
+        // Top-level subject folders
+        const subjects = files
+            .filter(f => f.is_folder && !f.parent_file_id)
+            .map(sub => ({
+                ...sub,
+                child_count: files.filter(f => f.parent_file_id === sub.file_id).length
+            }));
 
-        // Get top-level file count
-        const { count: fileCount } = await supabase
-            .from('drive_files')
-            .select('id', { count: 'exact', head: true })
-            .eq('mapping_id', m.id)
-            .is('parent_file_id', null)
-            .eq('is_folder', false);
+        // Top-level file count (non-folder, no parent)
+        const fileCount = files.filter(f => !f.is_folder && !f.parent_file_id).length;
 
         semesters.push({
             semester: m.semester,
             mappingId: m.id,
             lastSynced: m.last_synced_at,
-            subjects: enrichedSubjects,
-            fileCount: fileCount || 0
+            subjects,
+            fileCount
         });
     }
     return { success: true, semesters };
