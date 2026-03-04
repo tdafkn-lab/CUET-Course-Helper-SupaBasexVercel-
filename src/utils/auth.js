@@ -34,7 +34,10 @@ export async function logout() {
     await supabase.auth.signOut();
     localStorage.removeItem(AUTH_KEY);
     localStorage.removeItem('user_session');
-    window.location.hash = '#/login';
+
+    // Use the history router instead of hash
+    window.dispatchEvent(new Event('routeChanged'));
+    window.history.pushState(null, '', '/login');
 }
 
 export function isAuthenticated() {
@@ -217,5 +220,37 @@ export async function handleAuthCallback(hash) {
         if (data?.session) {
             await fetchAndCacheProfile();
         }
+    }
+}
+
+/**
+ * Update the user's password (for reset or set password)
+ * @param {string} newPassword
+ */
+export async function apiResetPassword(newPassword) {
+    try {
+        const { error } = await supabase.auth.updateUser({
+            password: newPassword
+        });
+        if (error) return { success: false, error: error.message };
+        return { success: true };
+    } catch (e) {
+        return { success: false, error: e.message };
+    }
+}
+
+/**
+ * Send a reset password email
+ * @param {string} email
+ */
+export async function apiSendPasswordReset(email) {
+    try {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + '/reset-password',
+        });
+        if (error) return { success: false, error: error.message };
+        return { success: true };
+    } catch (e) {
+        return { success: false, error: e.message };
     }
 }

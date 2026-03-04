@@ -481,10 +481,8 @@ export function createSidebar(onNavigate) {
 
   // Global Sync function
   function syncActiveSidebar() {
-    let hash = window.location.hash.slice(1) || '/dashboard';
-    let parts = hash.split('?');
-    let path = parts[0].replace('/', ''); // remove leading slash
-    let params = new URLSearchParams(parts[1] || '');
+    let path = window.location.pathname.replace('/', '') || 'dashboard';
+    let params = new URLSearchParams(window.location.search);
     let tab = params.get('tab') || '';
     let type = params.get('type') || '';
 
@@ -515,7 +513,8 @@ export function createSidebar(onNavigate) {
     }
   }
 
-  window.addEventListener('hashchange', syncActiveSidebar);
+  window.addEventListener('routeChanged', syncActiveSidebar);
+  window.addEventListener('popstate', syncActiveSidebar);
   setTimeout(syncActiveSidebar, 0); // initial sync
 
   return sidebar;

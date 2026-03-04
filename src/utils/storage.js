@@ -24,8 +24,10 @@ let state = {
 
 // Call this on app start and after login
 export async function initStorage() {
+    console.log('[initStorage] Started');
     if (isAuthenticated()) {
         try {
+            console.log('[initStorage] User is authenticated, fetching from cloud...');
             // Fetch from Cloud
             const [prefs, bkmks, recents, last] = await Promise.all([
                 apiGetPreferences(),
@@ -33,6 +35,8 @@ export async function initStorage() {
                 apiGetActivity('recent'),
                 apiGetActivity('last_opened')
             ]);
+
+            console.log('[initStorage] Cloud fetch complete');
 
             state.preferences = prefs.preferences;
             state.bookmarks = bkmks.items;
@@ -46,14 +50,17 @@ export async function initStorage() {
             localStorage.setItem(KEYS.recentlyViewed, JSON.stringify(state.recentlyViewed));
             if (state.lastOpened) localStorage.setItem(KEYS.lastOpened, JSON.stringify(state.lastOpened));
         } catch (err) {
-            console.error('Cloud sync failed, falling back to local storage', err);
+            console.error('[initStorage] Cloud sync failed, falling back to local storage', err);
             loadLocalState();
         }
     } else {
+        console.log('[initStorage] User not authenticated, loading local state');
         loadLocalState();
     }
 
+    console.log('[initStorage] Applying preferences');
     applyPreferences();
+    console.log('[initStorage] Finished');
 }
 
 function loadLocalState() {

@@ -1,5 +1,5 @@
 // ============================================
-// Hash-based SPA Router — with force re-render
+// History API SPA Router — with force re-render
 // ============================================
 
 const routes = {};
@@ -7,21 +7,30 @@ let currentCleanup = null;
 let handleRoute = null;
 
 export function registerRoute(path, handler) {
+    // Normalise path (strip trailing slash)
+    if (path !== '/' && path.endsWith('/')) {
+        path = path.slice(0, -1);
+    }
     routes[path] = handler;
 }
 
 export function navigate(path, forceRerender = false) {
-    const currentHash = window.location.hash.slice(1);
-    if (currentHash === path && forceRerender && handleRoute) {
-        // Same route — force re-render without hash change
+    const currentPath = window.location.pathname;
+    const currentSearch = window.location.search;
+    const fullCurrent = currentPath + currentSearch;
+
+    // Check if path is literally the same
+    if (fullCurrent === path && forceRerender && handleRoute) {
+        // Same route — force re-render without history change
         handleRoute();
     } else {
-        window.location.hash = path;
+        window.history.pushState(null, '', path);
+        window.dispatchEvent(new Event('routeChanged'));
     }
 }
 
 export function getCurrentRoute() {
-    return window.location.hash.slice(1) || '/login';
+    return window.location.pathname || '/login';
 }
 
 export function initRouter(defaultRoute = '/login') {
@@ -29,14 +38,10 @@ export function initRouter(defaultRoute = '/login') {
         let path = getCurrentRoute();
         let params = {};
 
-        // Parse query string inside the hash e.g. `/calculators?tab=cgpa`
-        if (path.includes('?')) {
-            const parts = path.split('?');
-            path = parts[0];
-            const qs = new URLSearchParams(parts[1]);
-            for (const [key, val] of qs.entries()) {
-                params[key] = val;
-            }
+        // Parse query string from standard location
+        const searchParams = new URLSearchParams(window.location.search);
+        for (const [key, val] of searchParams.entries()) {
+            params[key] = val;
         }
 
         // Run cleanup for previous page
@@ -72,10 +77,14 @@ export function initRouter(defaultRoute = '/login') {
         }
     };
 
-    window.addEventListener('hashchange', handleRoute);
+    // Listen to native back/forward buttons
+    window.addEventListener('popstate', handleRoute);
 
-    if (!window.location.hash) {
-        window.location.hash = defaultRoute;
+    // Listen to our custom navigation event
+    window.addEventListener('routeChanged', handleRoute);
+
+    if (window.location.pathname === '/' || window.location.pathname === '') {
+        navigate(defaultRoute);
     } else {
         handleRoute();
     }

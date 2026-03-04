@@ -230,7 +230,7 @@ export async function renderDashboard(container) {
     // Quick nav handlers
     container.querySelectorAll('[data-quick-nav]').forEach(el => {
       el.addEventListener('click', () => {
-        window.location.hash = `#/${el.dataset.quickNav}?tab=${el.dataset.quickTab}`;
+        navigate(`/${el.dataset.quickNav}?tab=${el.dataset.quickTab}`, true);
       });
     });
 

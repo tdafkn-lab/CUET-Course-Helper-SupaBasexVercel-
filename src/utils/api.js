@@ -17,7 +17,10 @@ function uid() {
 
 // Helper: throw on Supabase error
 function check(error, fallback = 'Request failed') {
-    if (error) throw new Error(error.message || fallback);
+    if (error) {
+        console.error('[Supabase Error]', fallback, error);
+        throw new Error(error.message || fallback);
+    }
 }
 
 // --- User Preferences Sync ---
