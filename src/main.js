@@ -18,6 +18,9 @@ import { renderCommunity } from './pages/community.js';
 import { renderAdmin } from './pages/admin.js';
 import { renderCRDirectory } from './pages/cr_directory.js';
 import { renderAssessmentsPage } from './pages/assessments.js';
+import { renderForgotPassword } from './pages/forgot_password.js';
+import { renderResetPassword } from './pages/reset_password.js';
+import { renderSetPassword } from './pages/set_password.js';
 
 // ─── Handle Supabase Auth Callback (magic link / email confirmation) ───
 // Supabase puts auth tokens in the URL hash (#access_token=...).
@@ -54,82 +57,66 @@ async function bootApp() {
         initAuthListener();
 
 
-        // Register routes
+        // Helper: Clear the layout for Auth pages
+        function clearAppLayout() {
+            const app = document.getElementById('app');
+            app.innerHTML = '';
+            layoutReady = false;
+        }
+
+        // ─── Register Auth Routes ───
         registerRoute('/login', () => {
+            clearAppLayout();
             renderLoginPage();
         });
 
+        registerRoute('/forgot-password', () => {
+            clearAppLayout();
+            renderForgotPassword();
+        });
+
+        registerRoute('/reset-password', () => {
+            clearAppLayout();
+            renderResetPassword();
+        });
+
+        registerRoute('/set-password', () => {
+            clearAppLayout();
+            renderSetPassword();
+        });
+
         registerRoute('/restricted', () => {
+            clearAppLayout();
             renderRestrictedPage();
         });
 
-        registerRoute('/dashboard', (params = {}) => {
-            if (!isAuthenticated()) { navigate('/login'); return; }
-            ensureAppLayout();
-            const main = document.getElementById('main-content');
-            if (main) renderDashboard(main, params);
-        });
+        // ─── Register App Routes (Protected) ───
+        function protectRoute(renderFunc, roleRequired = null) {
+            return (params = {}) => {
+                if (!isAuthenticated()) {
+                    navigate('/login');
+                    return null;
+                }
+                const user = getUser();
+                if (roleRequired && user?.role !== roleRequired) {
+                    navigate('/dashboard');
+                    return null;
+                }
+                ensureAppLayout();
+                const main = document.getElementById('main-content');
+                if (main) return renderFunc(main, params);
+            };
+        }
 
-        registerRoute('/materials', (params = {}) => {
-            if (!isAuthenticated()) { navigate('/login'); return; }
-            ensureAppLayout();
-            const main = document.getElementById('main-content');
-            if (main) renderMaterials(main, params);
-        });
-
-        registerRoute('/quick-access', (params = {}) => {
-            if (!isAuthenticated()) { navigate('/login'); return; }
-            ensureAppLayout();
-            const main = document.getElementById('main-content');
-            if (main) renderMaterials(main, params);
-        });
-
-        registerRoute('/calculators', (params = {}) => {
-            if (!isAuthenticated()) { navigate('/login'); return; }
-            ensureAppLayout();
-            const main = document.getElementById('main-content');
-            if (main) renderCalculators(main, params);
-        });
-
-        registerRoute('/tools', (params = {}) => {
-            if (!isAuthenticated()) { navigate('/login'); return; }
-            ensureAppLayout();
-            const main = document.getElementById('main-content');
-            if (main) renderTools(main, params);
-        });
-
-        registerRoute('/community', (params = {}) => {
-            if (!isAuthenticated()) { navigate('/login'); return; }
-            ensureAppLayout();
-            const main = document.getElementById('main-content');
-            if (main) renderCommunity(main, params);
-        });
-
-        registerRoute('/admin', (params = {}) => {
-            if (!isAuthenticated()) { navigate('/login'); return; }
-            const user = getUser();
-            if (user?.role !== 'admin') {
-                navigate('/dashboard');
-                return;
-            }
-            ensureAppLayout();
-            const main = document.getElementById('main-content');
-            if (main) renderAdmin(main, params);
-        });
-
-        registerRoute('/cr-directory', (params = {}) => {
-            if (!isAuthenticated()) { navigate('/login'); return; }
-            ensureAppLayout();
-            const main = document.getElementById('main-content');
-            if (main) renderCRDirectory(main, params);
-        });
-
-        registerRoute('/assessments', (params = {}) => {
-            if (!isAuthenticated()) { navigate('/login'); return; }
-            ensureAppLayout();
-            const main = document.getElementById('main-content');
-            if (main) renderAssessmentsPage(main, params);
-        });
+        registerRoute('/dashboard', protectRoute(renderDashboard));
+        registerRoute('/materials', protectRoute(renderMaterials));
+        registerRoute('/quick-access', protectRoute(renderMaterials));
+        registerRoute('/calculators', protectRoute(renderCalculators));
+        registerRoute('/tools', protectRoute(renderTools));
+        registerRoute('/community', protectRoute(renderCommunity));
+        registerRoute('/admin', protectRoute(renderAdmin, 'admin'));
+        registerRoute('/cr-directory', protectRoute(renderCRDirectory));
+        registerRoute('/assessments', protectRoute(renderAssessmentsPage));
 
         // App layout setup (runs once)
         let layoutReady = false;

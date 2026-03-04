@@ -1,16 +1,11 @@
 import {
   validateCUETEmail, apiSendCode, apiVerifyCode,
-  apiRegister, apiLogin, apiGoogleAuth, getGoogleClientId
+  apiRegister, apiLogin
 } from '../utils/auth.js';
+import { supabase } from '../utils/supabase.js';
 import { initStorage } from '../utils/storage.js';
 import { navigate } from '../utils/router.js';
 import { showError, showSuccess } from '../utils/ui.js';
-
-function extractBatch(email) {
-  const prefix = email.split('@')[0].toLowerCase();
-  const match = prefix.match(/(?:^|[^0-9])(2[0-4])(?:[0-9]|$)/);
-  return match ? match[1] : null;
-}
 
 export function renderLoginPage() {
   const app = document.getElementById('app');
@@ -18,7 +13,7 @@ export function renderLoginPage() {
     <div class="login-page">
       <div class="login-card">
         <div class="login-logo" style="background: transparent; box-shadow: none;">
-          <img src="/cuet_logo.png" alt="CUET Logo" style="width: 100px; height: auto;">
+          <img src="/cuet_logo.png" alt="CUET Logo" style="width: 100px; height: auto;" onerror="this.src='/vite.svg'">
         </div>
         <h1 class="login-title">CUET Course Helper</h1>
         <p class="login-subtitle">Your centralized academic hub for Chittagong University of Engineering & Technology</p>
@@ -38,6 +33,11 @@ export function renderLoginPage() {
             <div class="form-group" style="margin-bottom:0">
               <input type="password" class="form-input" id="login-password" placeholder="Password" />
             </div>
+            
+            <div style="text-align: right; margin-top: -8px;">
+              <a href="#" id="link-forgot-password" style="font-size: 0.8rem; color: var(--accent-primary); text-decoration: none;">Forgot Password?</a>
+            </div>
+
             <button class="btn btn-primary" id="btn-login" style="width:100%">
               <i class="fas fa-sign-in-alt"></i> Sign In
             </button>
@@ -45,7 +45,10 @@ export function renderLoginPage() {
 
           <div class="login-divider">or</div>
 
-          <div id="google-btn-container"></div>
+          <button class="btn btn-secondary google-btn" id="btn-google-login" style="width: 100%; justify-content: center; background: white; color: black; border: 1px solid #ddd;">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; margin-right: 8px;">
+            Continue with Google
+          </button>
         </div>
 
         <!-- REGISTER Panel -->
@@ -95,7 +98,10 @@ export function renderLoginPage() {
 
           <div class="login-divider">or</div>
 
-          <div id="google-btn-container-reg"></div>
+          <button class="btn btn-secondary google-btn" id="btn-google-register" style="width: 100%; justify-content: center; background: white; color: black; border: 1px solid #ddd;">
+             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; margin-right: 8px;">
+             Sign up with Google
+          </button>
         </div>
 
         <div class="login-footer">
@@ -123,6 +129,12 @@ export function renderLoginPage() {
         registerPanel.style.display = 'block';
       }
     });
+  });
+
+  // ─── Forgot Password Link ───
+  app.querySelector('#link-forgot-password').addEventListener('click', (e) => {
+    e.preventDefault();
+    navigate('/forgot-password');
   });
 
   // ─── SIGN IN: Email + Password ───
@@ -236,67 +248,21 @@ export function renderLoginPage() {
   });
 
   // ─── Google Sign-In ───
-  initGoogleSignIn();
-}
-
-// ─── Google Identity Services ───
-function initGoogleSignIn() {
-  const clientId = getGoogleClientId();
-
-  // Load Google Identity Services script
-  if (!document.getElementById('gsi-script')) {
-    const script = document.createElement('script');
-    script.id = 'gsi-script';
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.onload = () => renderGoogleButtons(clientId);
-    document.head.appendChild(script);
-  } else if (window.google) {
-    renderGoogleButtons(clientId);
-  }
-}
-
-function renderGoogleButtons(clientId) {
-  if (!window.google) return;
-
-  window.google.accounts.id.initialize({
-    client_id: clientId,
-    callback: handleGoogleResponse,
-    allowed_parent_origin: window.location.origin,
-  });
-
-  // Render in signin panel
-  const signinContainer = document.getElementById('google-btn-container');
-  if (signinContainer) {
-    window.google.accounts.id.renderButton(signinContainer, {
-      theme: 'filled_black',
-      size: 'large',
-      width: '100%',
-      text: 'signin_with',
-      shape: 'pill',
+  const handleGoogleLogin = async () => {
+    console.log('Initiating Google Login via Supabase Auth');
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + '/dashboard'
+      }
     });
-  }
 
-  // Render in register panel
-  const regContainer = document.getElementById('google-btn-container-reg');
-  if (regContainer) {
-    window.google.accounts.id.renderButton(regContainer, {
-      theme: 'filled_black',
-      size: 'large',
-      width: '100%',
-      text: 'signup_with',
-      shape: 'pill',
-    });
-  }
-}
+    if (error) {
+      console.error('Google Auth Error:', error);
+      showError('Google sign-in failed');
+    }
+  };
 
-async function handleGoogleResponse(response) {
-  try {
-    await apiGoogleAuth(response.credential);
-    showSuccess('Signed in with Google!');
-    await initStorage(); // Sync cloud data
-    setTimeout(() => navigate('/dashboard'), 500);
-  } catch (err) {
-    showError(err.message);
-  }
+  app.querySelector('#btn-google-login').addEventListener('click', handleGoogleLogin);
+  app.querySelector('#btn-google-register').addEventListener('click', handleGoogleLogin);
 }
