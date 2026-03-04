@@ -547,20 +547,31 @@ export async function apiSyncDriveMapping(id) {
     }
 
     console.log('[apiSyncDriveMapping] Triggering sync for mapping:', id);
+    console.log('[apiSyncDriveMapping] Token present:', !!session.access_token);
 
-    // Call the drive-sync Edge Function with explicit Authorization header
-    const { data, error: invokeError } = await supabase.functions.invoke('drive-sync', {
-        body: { mapping_id: id },
+    // Call the drive-sync Edge Function using raw fetch for maximum reliability
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+    const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+    const functionUrl = `${supabaseUrl}/functions/v1/drive-sync`;
+
+    const response = await fetch(functionUrl, {
+        method: 'POST',
         headers: {
-            Authorization: `Bearer ${session.access_token}`
-        }
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`,
+            'apikey': anonKey,
+        },
+        body: JSON.stringify({ mapping_id: id }),
     });
 
-    if (invokeError) {
-        console.error('[apiSyncDriveMapping] Invoke error:', invokeError);
-        throw invokeError;
+    const data = await response.json();
+
+    if (!response.ok) {
+        console.error('[apiSyncDriveMapping] Error:', response.status, data);
+        throw new Error(data.error || `Sync failed with status ${response.status}`);
     }
 
+    console.log('[apiSyncDriveMapping] Success:', data);
     return { success: true, ...data };
 }
 
