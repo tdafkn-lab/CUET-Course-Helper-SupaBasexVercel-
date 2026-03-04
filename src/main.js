@@ -3,6 +3,7 @@
 // ============================================
 
 import { registerRoute, initRouter, navigate } from './utils/router.js';
+import { supabase } from './utils/supabase.js';
 import { isAuthenticated, getUser, initAuthListener, handleAuthCallback } from './utils/auth.js';
 import { initStorage } from './utils/storage.js';
 import { createSidebar, closeMobileSidebar } from './components/sidebar.js';
