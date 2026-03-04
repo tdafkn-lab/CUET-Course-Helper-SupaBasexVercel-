@@ -38,9 +38,17 @@ export async function renderDashboard(container) {
   `;
 
   try {
-    // Fetch personalized dashboard data from backend
+    // Fetch personalized dashboard data from backend with an 8-second timeout
+    const fetchRoutineWithTimeout = Promise.race([
+      apiGetRoutine(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Routine fetch timeout')), 8000))
+    ]);
+
     const [routineRes] = await Promise.all([
-      apiGetRoutine().catch(() => ({ routine: [], batch: '24', department: 'Mechanical' }))
+      fetchRoutineWithTimeout.catch((err) => {
+        console.warn('[Dashboard] Routine fetch failed or timed out:', err);
+        return { routine: [], batch: '24', department: 'Mechanical' };
+      })
     ]);
 
     const routine = routineRes.routine || [];
