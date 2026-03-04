@@ -509,7 +509,8 @@ export async function apiGetDriveMappings() {
     const { data: allFiles } = await supabase
         .from('drive_files')
         .select('mapping_id')
-        .in('mapping_id', mappingIds);
+        .in('mapping_id', mappingIds)
+        .limit(100000); // Support up to 100k files total for accurate counts in admin panel
 
     const countMap = {};
     for (const f of (allFiles || [])) {
@@ -538,37 +539,15 @@ export async function apiDeleteDriveMapping(id) {
 }
 
 export async function apiSyncDriveMapping(id) {
-    // Ensure session is loaded before API calls
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-        console.warn('[apiSyncDriveMapping] No active session, redirecting to login');
-        window.location.href = '/login';
-        return;
-    }
-
     console.log('[apiSyncDriveMapping] Triggering sync for mapping:', id);
-    console.log('[apiSyncDriveMapping] Token present:', !!session.access_token);
 
-    // Call the drive-sync Edge Function using raw fetch for maximum reliability
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-    const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-    const functionUrl = `${supabaseUrl}/functions/v1/drive-sync`;
-
-    const response = await fetch(functionUrl, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session.access_token}`,
-            'apikey': anonKey,
-        },
-        body: JSON.stringify({ mapping_id: id }),
+    const { data, error } = await supabase.functions.invoke('drive-sync', {
+        body: { mapping_id: id }
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-        console.error('[apiSyncDriveMapping] Error:', response.status, data);
-        throw new Error(data.error || `Sync failed with status ${response.status}`);
+    if (error) {
+        console.error('[apiSyncDriveMapping] Error:', error);
+        throw new Error(error.message || 'Sync function failed');
     }
 
     console.log('[apiSyncDriveMapping] Success:', data);

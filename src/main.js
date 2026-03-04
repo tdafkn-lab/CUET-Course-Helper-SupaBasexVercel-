@@ -208,7 +208,7 @@ async function bootApp() {
                             .from('drive_files')
                             .select('file_name, file_id, mapping_id, parent_file_id')
                             .eq('is_folder', false)
-                            .limit(2000);
+                            .limit(100000); // Index up to 100k files total
 
                         if (allFiles) {
                             for (const f of allFiles) {
