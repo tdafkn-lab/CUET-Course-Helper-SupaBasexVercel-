@@ -182,26 +182,26 @@
   --bg-glass: rgba(17, 17, 17, 0.7);
   --bg-glass-border: rgba(255, 255, 255, 0.06);
 
-  /* Accent Colors — Pure White/Gray */
-  --accent-primary: #ffffff;
-  --accent-secondary: #cccccc;
-  --accent-tertiary: #999999;
+  /* Accent Colors — Light Gray (NOT pure white, so bg-on-accent is visible) */
+  --accent-primary: #d0d0d0;
+  --accent-secondary: #999999;
+  --accent-tertiary: #666666;
   --accent-glow: rgba(255, 255, 255, 0.06);
   --accent-glow-strong: rgba(255, 255, 255, 0.12);
-  --accent-gradient: linear-gradient(135deg, #ffffff, #999999);
+  --accent-gradient: linear-gradient(135deg, #d0d0d0, #777777);
 
   /* Text Colors */
-  --text-primary: #ffffff;
+  --text-primary: #eeeeee;
   --text-secondary: #aaaaaa;
   --text-tertiary: #666666;
   --text-accent: #ffffff;
   --text-on-accent: #111111;
 
-  /* Semantic Colors — desaturated */
-  --success: #aaaaaa;
-  --warning: #cccccc;
-  --danger: #888888;
-  --info: #bbbbbb;
+  /* Semantic Colors — desaturated grays with enough contrast */
+  --success: #bbbbbb;
+  --warning: #dddddd;
+  --danger: #999999;
+  --info: #cccccc;
 
   /* Borders */
   --border-subtle: rgba(255, 255, 255, 0.06);

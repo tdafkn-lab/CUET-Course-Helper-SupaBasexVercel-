@@ -97,7 +97,7 @@ export function initGroupChat() {
 
             return `
         <div class="chat-msg" data-msg-id="${msg.id}" style="position:relative;display:flex;flex-direction:column;${isOwn ? 'align-items:flex-end;' : 'align-items:flex-start;'}">
-          <div style="max-width:85%;padding:6px 10px;border-radius:${isOwn ? '10px 10px 2px 10px' : '10px 10px 10px 2px'};background:${isOwn ? 'var(--accent-primary)' : 'rgba(255,255,255,0.08)'};color:${isOwn ? 'white' : 'var(--text-primary)'};font-size:12px;line-height:1.4;word-break:break-word;position:relative;">
+          <div style="max-width:85%;padding:6px 10px;border-radius:${isOwn ? '10px 10px 2px 10px' : '10px 10px 10px 2px'};background:${isOwn ? 'var(--accent-primary)' : 'rgba(255,255,255,0.08)'};color:${isOwn ? 'var(--text-on-accent)' : 'var(--text-primary)'};font-size:12px;line-height:1.4;word-break:break-word;position:relative;">
             ${!isOwn ? `<div style="font-size:10px;font-weight:600;color:var(--warning);margin-bottom:2px;">${escapeHtml(msg.user_name)}</div>` : ''}
             <span>${escapeHtml(msg.message)}</span>${editedTag}
             ${actionBtns}
