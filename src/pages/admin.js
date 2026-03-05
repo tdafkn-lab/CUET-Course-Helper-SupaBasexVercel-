@@ -1146,16 +1146,41 @@ async function renderDriveMapping(el) {
         </table>
       `;
 
-      // Sync handlers
+      // Sync handlers — with auto-retry for resumable sync
       listEl.querySelectorAll('.action-sync-mapping').forEach(btn => {
         btn.addEventListener('click', async () => {
           btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+          btn.disabled = true;
           try {
-            const sr = await apiSyncDriveMapping(btn.dataset.id);
-            showToast(`Synced: ${sr.total} files successfully`);
+            let resume = false;
+            let totalFiles = 0;
+            let attempt = 0;
+            const maxAttempts = 10; // Safety limit
+
+            while (attempt < maxAttempts) {
+              attempt++;
+              const sr = await apiSyncDriveMapping(btn.dataset.id, resume);
+
+              if (sr.status === 'partial') {
+                totalFiles = sr.filesDiscovered || 0;
+                const remaining = sr.foldersRemaining || 0;
+                btn.title = `Syncing... ${totalFiles} files found, ${remaining} folders left`;
+                showToast(`Sync in progress: ${totalFiles} files, ${remaining} folders remaining. Auto-resuming...`, 'info');
+                resume = true; // Next call will resume
+                await new Promise(r => setTimeout(r, 1000)); // Brief pause
+                continue;
+              }
+
+              // Complete
+              totalFiles = sr.filesInserted || sr.filesDiscovered || sr.total || 0;
+              showToast(`Sync complete: ${totalFiles} files stored`);
+              break;
+            }
+
             loadMappings();
           } catch (err) { showToast(err.message, 'error'); }
           btn.innerHTML = '<i class="fas fa-sync" style="color:var(--accent-primary)"></i>';
+          btn.disabled = false;
         });
       });
 

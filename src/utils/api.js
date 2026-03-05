@@ -535,15 +535,15 @@ export async function apiDeleteDriveMapping(id) {
     return { success: true, message: 'Mapping and associated files deleted' };
 }
 
-export async function apiSyncDriveMapping(id) {
-    console.log('[apiSyncDriveMapping] Triggering sync for mapping:', id);
+export async function apiSyncDriveMapping(id, resume = false) {
+    console.log('[apiSyncDriveMapping] Triggering sync for mapping:', id, resume ? '(RESUME)' : '(FRESH)');
 
-    // Race against a 2-minute timeout to prevent indefinite hangs
+    // 3-minute timeout — Edge Function has its own 120s guard
     const syncPromise = supabase.functions.invoke('drive-sync', {
-        body: { mapping_id: id }
+        body: { mapping_id: id, resume }
     });
     const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Sync timed out after 2 minutes')), 120000)
+        setTimeout(() => reject(new Error('Sync timed out after 3 minutes')), 180000)
     );
 
     const { data, error } = await Promise.race([syncPromise, timeoutPromise]);
@@ -553,7 +553,7 @@ export async function apiSyncDriveMapping(id) {
         throw new Error(error.message || 'Sync function failed');
     }
 
-    console.log('[apiSyncDriveMapping] Success:', data);
+    console.log('[apiSyncDriveMapping] Result:', data);
     return { success: true, ...data };
 }
 
