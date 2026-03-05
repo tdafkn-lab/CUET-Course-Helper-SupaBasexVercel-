@@ -818,45 +818,86 @@
     pointer-events: all;
 }
 
-/* --- Maroon theme layout overrides --- */
-[data-theme="maroon"] .topbar {
-    background: rgba(44, 44, 44, 0.9);
-    border-bottom: 1px solid rgba(133, 57, 83, 0.15);
+/* --- Purple theme layout overrides (light mode) --- */
+[data-theme="purple"] .topbar {
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid rgba(133, 57, 83, 0.12);
 }
 
-[data-theme="maroon"] .sidebar {
-    background: #2c2c2c;
-    border-right: 1px solid rgba(133, 57, 83, 0.15);
+[data-theme="purple"] .sidebar {
+    background: #ffffff;
+    border-right: 1px solid rgba(133, 57, 83, 0.1);
 }
 
-[data-theme="maroon"] .sidebar-nav-item:hover {
-    background: rgba(133, 57, 83, 0.08);
+[data-theme="purple"] .sidebar-nav-item:hover {
+    background: rgba(133, 57, 83, 0.06);
 }
 
-[data-theme="maroon"] .sidebar-nav-item.active {
-    background: rgba(133, 57, 83, 0.15);
+[data-theme="purple"] .sidebar-nav-item.active {
+    background: rgba(133, 57, 83, 0.12);
 }
 
-[data-theme="maroon"] .topbar-toggle:hover,
-[data-theme="maroon"] .topbar-btn:hover {
-    background: rgba(133, 57, 83, 0.1);
+[data-theme="purple"] .topbar-toggle:hover,
+[data-theme="purple"] .topbar-btn:hover {
+    background: rgba(133, 57, 83, 0.06);
 }
 
-[data-theme="maroon"] .topbar-search input {
-    background: #3a2a35;
-    border-color: rgba(133, 57, 83, 0.2);
+[data-theme="purple"] .topbar-search input {
+    background: #ede5ea;
+    border-color: rgba(133, 57, 83, 0.15);
 }
 
-[data-theme="maroon"] .topbar-user:hover {
-    background: rgba(133, 57, 83, 0.08);
+[data-theme="purple"] .topbar-user:hover {
+    background: rgba(133, 57, 83, 0.06);
 }
 
-[data-theme="maroon"] .login-page::before {
+[data-theme="purple"] .login-page::before {
     background:
-        radial-gradient(ellipse at 30% 20%, rgba(133, 57, 83, 0.08) 0%, transparent 50%),
-        radial-gradient(ellipse at 70% 80%, rgba(97, 45, 83, 0.06) 0%, transparent 50%);
+        radial-gradient(ellipse at 30% 20%, rgba(133, 57, 83, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(97, 45, 83, 0.04) 0%, transparent 50%);
 }
 
-[data-theme="maroon"] .topbar-search.mobile-visible {
-    background: rgba(44, 44, 44, 0.97);
+[data-theme="purple"] .topbar-search.mobile-visible {
+    background: rgba(255, 255, 255, 0.97);
+}
+
+/* --- Mono theme layout overrides --- */
+[data-theme="mono"] .topbar {
+    background: rgba(17, 17, 17, 0.95);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="mono"] .sidebar {
+    background: #141414;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="mono"] .sidebar-nav-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="mono"] .sidebar-nav-item.active {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="mono"] .topbar-toggle:hover,
+[data-theme="mono"] .topbar-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="mono"] .topbar-search input {
+    background: #222222;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="mono"] .topbar-user:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="mono"] .login-page::before {
+    background: none;
+}
+
+[data-theme="mono"] .topbar-search.mobile-visible {
+    background: rgba(17, 17, 17, 0.97);
 }

@@ -26,11 +26,32 @@ export function renderLoginPage() {
 
         <!-- AUTH PANELS -->
         <div id="auth-panels">
-          <!-- Step 1: Input (Email or Email+Name) -->
+          <!-- Sign In: Email + Password (primary) -->
           <div class="login-panel" id="step-input">
             <div id="signin-fields">
               <div class="form-group">
                 <input type="email" class="form-input" id="login-email" placeholder="u2403119@student.cuet.ac.bd" />
+              </div>
+              <div class="form-group" id="password-field">
+                <input type="password" class="form-input" id="login-password" placeholder="Password" />
+              </div>
+              <button class="btn btn-primary" id="btn-password-login" style="width:100%">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+              </button>
+              <div style="text-align:center; margin-top:8px">
+                <button class="btn btn-ghost" id="btn-use-otp" style="font-size:var(--font-xs); color:var(--text-tertiary)">
+                  <i class="fas fa-envelope"></i> Use OTP instead
+                </button>
+              </div>
+              <div id="otp-signin-fields" style="display:none">
+                <button class="btn btn-secondary" id="btn-send-otp" style="width:100%; margin-top:8px">
+                  <i class="fas fa-paper-plane"></i> Send OTP Code
+                </button>
+                <div style="text-align:center; margin-top:8px">
+                  <button class="btn btn-ghost" id="btn-use-password" style="font-size:var(--font-xs); color:var(--text-tertiary)">
+                    <i class="fas fa-key"></i> Use password instead
+                  </button>
+                </div>
               </div>
             </div>
             
@@ -41,11 +62,10 @@ export function renderLoginPage() {
               <div class="form-group" style="margin-top:10px">
                 <input type="email" class="form-input" id="reg-email" placeholder="u2403119@student.cuet.ac.bd" />
               </div>
+              <button class="btn btn-primary" id="btn-continue" style="width:100%">
+                <i class="fas fa-paper-plane"></i> Send Verification Code
+              </button>
             </div>
-
-            <button class="btn btn-primary" id="btn-continue" style="width:100%">
-              <i class="fas fa-paper-plane"></i> Continue
-            </button>
 
             <div class="login-divider">or</div>
 
@@ -53,6 +73,12 @@ export function renderLoginPage() {
               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px; margin-right: 8px;">
               Continue with Google
             </button>
+
+            <div style="text-align:center; margin-top:10px">
+              <button class="btn btn-ghost" id="btn-forgot-password" style="font-size:var(--font-xs); color:var(--text-tertiary)">
+                Forgot password?
+              </button>
+            </div>
           </div>
 
           <!-- Step 2: OTP Verification -->
@@ -65,7 +91,7 @@ export function renderLoginPage() {
             </div>
             
             <button class="btn btn-primary" id="btn-verify" style="width:100%;margin-top:12px">
-              <i class="fas fa-check-circle"></i> Verify & Login
+              <i class="fas fa-check-circle"></i> Verify & Continue
             </button>
             
             <div style="display:flex; gap:8px; margin-top:8px">
@@ -90,6 +116,7 @@ export function renderLoginPage() {
   let currentTab = 'signin';
   let emailInFlight = '';
   let nameInFlight = '';
+  let isRegistering = false;
 
   const tabsContainer = app.querySelector('#auth-tabs');
   const tabs = app.querySelectorAll('.login-tab');
@@ -99,10 +126,14 @@ export function renderLoginPage() {
   const stepOtp = app.querySelector('#step-otp');
 
   const emailInput = app.querySelector('#login-email');
+  const passwordInput = app.querySelector('#login-password');
   const regEmailInput = app.querySelector('#reg-email');
   const regNameInput = app.querySelector('#reg-name');
   const otpInput = app.querySelector('#otp-code');
   const otpDisplay = app.querySelector('#otp-email-display');
+
+  const passwordField = app.querySelector('#password-field');
+  const otpSigninFields = app.querySelector('#otp-signin-fields');
 
   // ─── Tab switching ───
   tabs.forEach(tab => {
@@ -121,37 +152,61 @@ export function renderLoginPage() {
     });
   });
 
-  // ─── Continue Button (Step 1 -> Step 2) ───
-  app.querySelector('#btn-continue').addEventListener('click', async () => {
-    const email = currentTab === 'signin' ? emailInput.value.trim() : regEmailInput.value.trim();
-    const name = currentTab === 'register' ? regNameInput.value.trim() : '';
+  // ─── Toggle OTP / Password mode for Sign In ───
+  app.querySelector('#btn-use-otp').addEventListener('click', () => {
+    passwordField.style.display = 'none';
+    app.querySelector('#btn-password-login').style.display = 'none';
+    app.querySelector('#btn-use-otp').style.display = 'none';
+    otpSigninFields.style.display = 'block';
+  });
+
+  app.querySelector('#btn-use-password').addEventListener('click', () => {
+    passwordField.style.display = 'block';
+    app.querySelector('#btn-password-login').style.display = 'flex';
+    app.querySelector('#btn-use-otp').style.display = 'inline-flex';
+    otpSigninFields.style.display = 'none';
+  });
+
+  // ─── Email + Password Login ───
+  app.querySelector('#btn-password-login').addEventListener('click', async () => {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
 
     if (!email) return showError('Please enter your email');
     if (!validateCUETEmail(email)) return showError('Only @student.cuet.ac.bd emails are allowed');
-    if (currentTab === 'register' && !name) return showError('Please enter your full name');
+    if (!password) return showError('Please enter your password');
 
-    const btn = app.querySelector('#btn-continue');
+    const btn = app.querySelector('#btn-password-login');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+
+    try {
+      await apiLogin(email, password);
+      showSuccess('Login successful!');
+      await initStorage();
+      setTimeout(() => navigate('/dashboard'), 500);
+    } catch (err) {
+      showError(err.message);
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+    }
+  });
+
+  // ─── Send OTP for Sign In ───
+  app.querySelector('#btn-send-otp').addEventListener('click', async () => {
+    const email = emailInput.value.trim();
+
+    if (!email) return showError('Please enter your email');
+    if (!validateCUETEmail(email)) return showError('Only @student.cuet.ac.bd emails are allowed');
+
+    const btn = app.querySelector('#btn-send-otp');
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending code...';
 
     try {
-      // If registering, we pass the name metadata
-      if (currentTab === 'register') {
-        const { error } = await supabase.auth.signInWithOtp({
-          email: email.toLowerCase(),
-          options: {
-            shouldCreateUser: true,
-            data: { full_name: name, name: name }
-          }
-        });
-        if (error) throw error;
-      } else {
-        // Sign in normally
-        await apiSendCode(email);
-      }
-
+      await apiSendCode(email);
       emailInFlight = email;
-      nameInFlight = name;
+      isRegistering = false;
       otpDisplay.textContent = email;
 
       stepInput.style.display = 'none';
@@ -163,7 +218,48 @@ export function renderLoginPage() {
       showError(err.message);
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Continue';
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send OTP Code';
+    }
+  });
+
+  // ─── Continue Button (Register: send OTP) ───
+  app.querySelector('#btn-continue').addEventListener('click', async () => {
+    const email = regEmailInput.value.trim();
+    const name = regNameInput.value.trim();
+
+    if (!name) return showError('Please enter your full name');
+    if (!email) return showError('Please enter your email');
+    if (!validateCUETEmail(email)) return showError('Only @student.cuet.ac.bd emails are allowed');
+
+    const btn = app.querySelector('#btn-continue');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending code...';
+
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.toLowerCase(),
+        options: {
+          shouldCreateUser: true,
+          data: { full_name: name, name: name }
+        }
+      });
+      if (error) throw error;
+
+      emailInFlight = email;
+      nameInFlight = name;
+      isRegistering = true;
+      otpDisplay.textContent = email;
+
+      stepInput.style.display = 'none';
+      tabsContainer.style.display = 'none';
+      stepOtp.style.display = 'block';
+
+      showSuccess('Verification code sent! Check your email.');
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Verification Code';
     }
   });
 
@@ -178,14 +274,21 @@ export function renderLoginPage() {
 
     try {
       await apiVerifyCode(emailInFlight, code);
-      showSuccess('Login successful!');
-      // Sync storage then navigate
       await initStorage();
-      setTimeout(() => navigate('/dashboard'), 500);
+
+      if (isRegistering) {
+        // New user → set password
+        showSuccess('Verified! Now set your password.');
+        setTimeout(() => navigate('/set-password'), 500);
+      } else {
+        // Existing user via OTP → dashboard
+        showSuccess('Login successful!');
+        setTimeout(() => navigate('/dashboard'), 500);
+      }
     } catch (err) {
       showError(err.message);
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-check-circle"></i> Verify & Login';
+      btn.innerHTML = '<i class="fas fa-check-circle"></i> Verify & Continue';
     }
   });
 
@@ -206,6 +309,11 @@ export function renderLoginPage() {
     }
   });
 
+  // ─── Forgot Password ───
+  app.querySelector('#btn-forgot-password').addEventListener('click', () => {
+    navigate('/forgot-password');
+  });
+
   // ─── Google Sign-In ───
   const handleGoogleLogin = async () => {
     console.log('Initiating Google Login via Supabase Auth');
@@ -214,7 +322,7 @@ export function renderLoginPage() {
       options: {
         redirectTo: window.location.origin + '/dashboard',
         queryParams: {
-          hd: 'student.cuet.ac.bd' // Suggest CUET domain to Google
+          hd: 'student.cuet.ac.bd'
         }
       }
     });
@@ -228,7 +336,9 @@ export function renderLoginPage() {
   app.querySelector('#btn-google-login').addEventListener('click', handleGoogleLogin);
 
   // Enter key support
-  [emailInput, regEmailInput, regNameInput].forEach(el => {
+  emailInput.addEventListener('keydown', e => { if (e.key === 'Enter') app.querySelector('#btn-password-login').click(); });
+  passwordInput.addEventListener('keydown', e => { if (e.key === 'Enter') app.querySelector('#btn-password-login').click(); });
+  [regEmailInput, regNameInput].forEach(el => {
     el.addEventListener('keydown', e => { if (e.key === 'Enter') app.querySelector('#btn-continue').click(); });
   });
   otpInput.addEventListener('keydown', e => { if (e.key === 'Enter') app.querySelector('#btn-verify').click(); });

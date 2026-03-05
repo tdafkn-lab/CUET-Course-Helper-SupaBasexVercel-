@@ -100,72 +100,141 @@
   --font-scale: 1;
 }
 
-/* ═══ Maroon Theme (Alternate) ═══ */
-[data-theme="maroon"] {
-  --bg-primary: #1f1f1f;
-  --bg-secondary: #2c2c2c;
-  --bg-tertiary: #3a2a35;
-  --bg-card: rgba(44, 44, 44, 0.8);
-  --bg-card-hover: rgba(58, 42, 53, 0.9);
-  --bg-glass: rgba(31, 31, 31, 0.7);
-  --bg-glass-border: rgba(133, 57, 83, 0.15);
+/* ═══ Purple Theme (Bright/Light with Purple Accents) ═══ */
+[data-theme="purple"] {
+  --bg-primary: #f3f4f4;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #ede5ea;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --bg-card-hover: rgba(237, 229, 234, 0.95);
+  --bg-glass: rgba(243, 244, 244, 0.8);
+  --bg-glass-border: rgba(133, 57, 83, 0.12);
 
-  /* Accent Colors — Maroon/Rose */
+  /* Accent Colors — Purple/Rose */
   --accent-primary: #853953;
   --accent-secondary: #a04d6a;
   --accent-tertiary: #612d53;
-  --accent-glow: rgba(133, 57, 83, 0.15);
-  --accent-glow-strong: rgba(133, 57, 83, 0.3);
+  --accent-glow: rgba(133, 57, 83, 0.1);
+  --accent-glow-strong: rgba(133, 57, 83, 0.2);
   --accent-gradient: linear-gradient(135deg, #853953, #612d53);
 
-  /* Text Colors */
-  --text-primary: #f3f4f4;
-  --text-secondary: #b8a8b2;
-  --text-tertiary: #7a6d75;
-  --text-accent: #c96d8a;
-  --text-on-accent: #f3f4f4;
+  /* Text Colors — dark on light */
+  --text-primary: #2c2c2c;
+  --text-secondary: #5a4a53;
+  --text-tertiary: #8a7a83;
+  --text-accent: #853953;
+  --text-on-accent: #ffffff;
 
   /* Semantic Colors */
-  --success: #7dc9a0;
-  --warning: #e1c97d;
-  --danger: #c97d7d;
-  --info: #8fadc9;
+  --success: #2d9a5d;
+  --warning: #c98a2d;
+  --danger: #c94a4a;
+  --info: #4a7ac9;
 
   /* Borders */
   --border-subtle: rgba(133, 57, 83, 0.1);
   --border-default: rgba(133, 57, 83, 0.18);
   --border-accent: rgba(133, 57, 83, 0.3);
 
-  /* Shadows */
-  --shadow-glow: 0 0 20px rgba(133, 57, 83, 0.08);
-  --shadow-glow-strong: 0 0 30px rgba(133, 57, 83, 0.18);
+  /* Shadows — soft for light mode */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
+  --shadow-glow: 0 0 20px rgba(133, 57, 83, 0.06);
+  --shadow-glow-strong: 0 0 30px rgba(133, 57, 83, 0.12);
 }
 
-/* Maroon theme scrollbar */
-[data-theme="maroon"] ::-webkit-scrollbar-thumb {
+/* Purple theme scrollbar */
+[data-theme="purple"] ::-webkit-scrollbar-thumb {
   background: rgba(133, 57, 83, 0.2);
 }
 
-[data-theme="maroon"] ::-webkit-scrollbar-thumb:hover {
+[data-theme="purple"] ::-webkit-scrollbar-thumb:hover {
   background: rgba(133, 57, 83, 0.35);
 }
 
-[data-theme="maroon"] * {
+[data-theme="purple"] * {
   scrollbar-color: rgba(133, 57, 83, 0.2) transparent;
 }
 
-/* Maroon theme body background pattern */
-[data-theme="maroon"] body::before {
+/* Purple theme body background pattern */
+[data-theme="purple"] body::before {
   background:
-    radial-gradient(ellipse at 20% 50%, rgba(133, 57, 83, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(97, 45, 83, 0.04) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 80%, rgba(133, 57, 83, 0.03) 0%, transparent 50%);
+    radial-gradient(ellipse at 20% 50%, rgba(133, 57, 83, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(97, 45, 83, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(133, 57, 83, 0.02) 0%, transparent 50%);
 }
 
-/* Maroon theme selection */
-[data-theme="maroon"] ::selection {
-  background: rgba(133, 57, 83, 0.25);
-  color: #f3f4f4;
+/* Purple theme selection */
+[data-theme="purple"] ::selection {
+  background: rgba(133, 57, 83, 0.2);
+  color: #2c2c2c;
+}
+
+/* ═══ Monochrome Theme (Dark + White, Zero Color) ═══ */
+[data-theme="mono"] {
+  --bg-primary: #111111;
+  --bg-secondary: #1a1a1a;
+  --bg-tertiary: #222222;
+  --bg-card: rgba(26, 26, 26, 0.8);
+  --bg-card-hover: rgba(34, 34, 34, 0.9);
+  --bg-glass: rgba(17, 17, 17, 0.7);
+  --bg-glass-border: rgba(255, 255, 255, 0.06);
+
+  /* Accent Colors — Pure White/Gray */
+  --accent-primary: #ffffff;
+  --accent-secondary: #cccccc;
+  --accent-tertiary: #999999;
+  --accent-glow: rgba(255, 255, 255, 0.06);
+  --accent-glow-strong: rgba(255, 255, 255, 0.12);
+  --accent-gradient: linear-gradient(135deg, #ffffff, #999999);
+
+  /* Text Colors */
+  --text-primary: #ffffff;
+  --text-secondary: #aaaaaa;
+  --text-tertiary: #666666;
+  --text-accent: #ffffff;
+  --text-on-accent: #111111;
+
+  /* Semantic Colors — desaturated */
+  --success: #aaaaaa;
+  --warning: #cccccc;
+  --danger: #888888;
+  --info: #bbbbbb;
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-accent: rgba(255, 255, 255, 0.18);
+
+  /* Shadows */
+  --shadow-glow: 0 0 20px rgba(255, 255, 255, 0.03);
+  --shadow-glow-strong: 0 0 30px rgba(255, 255, 255, 0.06);
+}
+
+/* Mono theme scrollbar */
+[data-theme="mono"] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="mono"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="mono"] * {
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+/* Mono theme body background — no gradients, pure flat */
+[data-theme="mono"] body::before {
+  background: none;
+}
+
+/* Mono theme selection */
+[data-theme="mono"] ::selection {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }
 
 /* --- Global Reset & Base --- */

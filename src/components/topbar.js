@@ -36,9 +36,9 @@ export function createTopbar() {
   }
 
   const currentTheme = getTheme();
-  const themeIcons = { navy: 'fa-anchor', maroon: 'fa-palette' };
-  const themeTitles = { navy: 'Switch to Maroon theme', maroon: 'Switch to Navy theme' };
-  const safeTheme = (currentTheme === 'maroon') ? 'maroon' : 'navy';
+  const themeIcons = { navy: 'fa-anchor', purple: 'fa-palette', mono: 'fa-adjust' };
+  const themeTitles = { navy: 'Switch to Purple theme', purple: 'Switch to Monochrome', mono: 'Switch to Navy theme' };
+  const safeTheme = ['purple', 'mono'].includes(currentTheme) ? currentTheme : 'navy';
 
   const topbar = document.createElement('header');
   topbar.className = 'topbar';
@@ -59,7 +59,7 @@ export function createTopbar() {
         <i class="fas fa-search"></i>
       </button>
 
-      <button class="topbar-btn ${safeTheme === 'maroon' ? 'active' : ''}" id="theme-toggle" title="${themeTitles[safeTheme]}">
+      <button class="topbar-btn ${safeTheme !== 'navy' ? 'active' : ''}" id="theme-toggle" title="${themeTitles[safeTheme]}">
         <i class="fas ${themeIcons[safeTheme]}"></i>
       </button>
       <div class="topbar-user" id="user-menu">
@@ -72,16 +72,17 @@ export function createTopbar() {
     </div>
   `;
 
-  // Theme toggle — cycles: navy ↔ maroon
+  // Theme toggle — cycles: navy → purple → mono → navy
   topbar.querySelector('#theme-toggle').addEventListener('click', () => {
     const current = getTheme();
-    const newTheme = (current === 'maroon') ? 'navy' : 'maroon';
+    const cycle = { navy: 'purple', purple: 'mono', mono: 'navy' };
+    const newTheme = cycle[current] || 'purple';
     setTheme(newTheme);
     const btn = topbar.querySelector('#theme-toggle');
     const icon = btn.querySelector('i');
     icon.className = 'fas ' + themeIcons[newTheme];
     btn.title = themeTitles[newTheme];
-    if (newTheme === 'maroon') {
+    if (newTheme !== 'navy') {
       btn.classList.add('active');
     } else {
       btn.classList.remove('active');

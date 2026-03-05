@@ -177,8 +177,10 @@ export function applyPreferences() {
     document.documentElement.style.setProperty('--font-scale', state.preferences.fontSize);
 
     const theme = state.preferences.theme;
-    if (theme === 'maroon') {
-        document.documentElement.setAttribute('data-theme', 'maroon');
+    if (theme === 'purple') {
+        document.documentElement.setAttribute('data-theme', 'purple');
+    } else if (theme === 'mono') {
+        document.documentElement.setAttribute('data-theme', 'mono');
     } else {
         // Navy is default — no data-theme attribute
         document.documentElement.removeAttribute('data-theme');

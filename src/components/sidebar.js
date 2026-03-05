@@ -107,6 +107,14 @@ export function createSidebar(onNavigate) {
       </button>
     </div>
     <nav class="sidebar-body" id="sidebar-body">
+      <!-- Dashboard -->
+      <div class="sidebar-section">
+        <button class="sidebar-nav-item nav-link-item" data-nav="dashboard">
+          <i class="fas fa-home"></i>
+          <span class="nav-text">Dashboard</span>
+        </button>
+      </div>
+
       <!-- Semesters (loaded async) -->
       <div class="sidebar-section" id="semesters-section">
         <div class="sidebar-section-title">Semesters</div>
