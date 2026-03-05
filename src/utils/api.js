@@ -587,35 +587,29 @@ export async function apiGetDriveFiles() {
         return { success: true, semesters: [] };
     }
 
-    // Fetch ALL files for these mappings in one query (eliminates N+1)
-    const mappingIds = mappings.map(m => m.id);
-    const { data: allFiles } = await supabase
-        .from('drive_files')
-        .select('id, file_name, file_id, is_folder, parent_file_id, mapping_id')
-        .in('mapping_id', mappingIds)
-        .order('file_name')
-        .limit(100000);
-
-    const filesByMapping = {};
-    for (const f of (allFiles || [])) {
-        if (!filesByMapping[f.mapping_id]) filesByMapping[f.mapping_id] = [];
-        filesByMapping[f.mapping_id].push(f);
-    }
-
+    // Fetch files PER MAPPING separately to avoid PostgREST 1000-row default limit.
+    // Combined queries across all mappings were being silently truncated to 1000 rows,
+    // causing semesters to "collapse" and show fewer files when more mappings were added.
     const semesters = [];
     for (const m of mappings) {
-        const files = filesByMapping[m.id] || [];
+        const { data: files } = await supabase
+            .from('drive_files')
+            .select('id, file_name, file_id, is_folder, parent_file_id, mapping_id')
+            .eq('mapping_id', m.id)
+            .order('file_name');
+
+        const allFiles = files || [];
 
         // Top-level subject folders
-        const subjects = files
+        const subjects = allFiles
             .filter(f => f.is_folder && !f.parent_file_id)
             .map(sub => ({
                 ...sub,
-                child_count: files.filter(f => f.parent_file_id === sub.file_id).length
+                child_count: allFiles.filter(f => f.parent_file_id === sub.file_id).length
             }));
 
         // Top-level file count (non-folder, no parent)
-        const fileCount = files.filter(f => !f.is_folder && !f.parent_file_id).length;
+        const fileCount = allFiles.filter(f => !f.is_folder && !f.parent_file_id).length;
 
         semesters.push({
             semester: m.semester,
