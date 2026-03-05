@@ -88,17 +88,17 @@ export function createSidebar(onNavigate) {
     line2 = "TELECOM";
   }
 
-  const logoTextHtml = line2 ? `${line1}<br><span style="color: #4E070C;">${line2}</span>` : `<span style="display:flex;align-items:center;height:100%;">${line1}</span>`;
+  const logoTextHtml = line2 ? `${line1}<br><span style="color: var(--accent-primary);">${line2}</span>` : `<span style="display:flex;align-items:center;height:100%;">${line1}</span>`;
 
   const logoIconHtml = logoSrc
     ? `<img src="${logoSrc}" alt="${deptAcronym}" class="sidebar-logo-icon" style="width:36px;height:36px;border-radius:8px;object-fit:cover;" />`
-    : `<div class="sidebar-logo-icon" style="background: linear-gradient(135deg, #722F37, #4E070C);">${deptAcronym}</div>`;
+    : `<div class="sidebar-logo-icon" style="background: var(--accent-gradient);">${deptAcronym}</div>`;
 
   sidebar.innerHTML = `
     <div class="sidebar-header">
       <div class="sidebar-logo" id="sidebar-logo">
         ${logoIconHtml}
-        <div class="sidebar-logo-text" style="color: #722F37; font-weight: 800; font-size: 13px; line-height: 1.2;">
+        <div class="sidebar-logo-text" style="color: var(--accent-primary); font-weight: 800; font-size: 13px; line-height: 1.2;">
           ${logoTextHtml}
         </div>
       </div>
@@ -405,9 +405,9 @@ export function createSidebar(onNavigate) {
     });
   });
 
-  // Logo click → dashboard
+  // Logo click → reload page
   sidebar.querySelector('#sidebar-logo').addEventListener('click', () => {
-    onNavigate('dashboard', {});
+    window.location.reload();
   });
 
   // Collapse button

@@ -177,11 +177,10 @@ export function applyPreferences() {
     document.documentElement.style.setProperty('--font-scale', state.preferences.fontSize);
 
     const theme = state.preferences.theme;
-    if (theme === 'dim') {
-        document.documentElement.setAttribute('data-theme', 'dim');
-    } else if (theme === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
+    if (theme === 'maroon') {
+        document.documentElement.setAttribute('data-theme', 'maroon');
     } else {
+        // Navy is default — no data-theme attribute
         document.documentElement.removeAttribute('data-theme');
     }
 }

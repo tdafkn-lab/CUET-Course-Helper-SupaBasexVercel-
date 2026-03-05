@@ -818,45 +818,45 @@
     pointer-events: all;
 }
 
-/* --- Light mode layout overrides --- */
-[data-theme="light"] .topbar {
-    background: rgba(255, 255, 255, 0.9);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+/* --- Maroon theme layout overrides --- */
+[data-theme="maroon"] .topbar {
+    background: rgba(44, 44, 44, 0.9);
+    border-bottom: 1px solid rgba(133, 57, 83, 0.15);
 }
 
-[data-theme="light"] .sidebar {
-    background: #ffffff;
-    border-right: 1px solid rgba(148, 163, 184, 0.2);
+[data-theme="maroon"] .sidebar {
+    background: #2c2c2c;
+    border-right: 1px solid rgba(133, 57, 83, 0.15);
 }
 
-[data-theme="light"] .sidebar-nav-item:hover {
-    background: rgba(14, 165, 233, 0.06);
+[data-theme="maroon"] .sidebar-nav-item:hover {
+    background: rgba(133, 57, 83, 0.08);
 }
 
-[data-theme="light"] .sidebar-nav-item.active {
-    background: rgba(14, 165, 233, 0.1);
+[data-theme="maroon"] .sidebar-nav-item.active {
+    background: rgba(133, 57, 83, 0.15);
 }
 
-[data-theme="light"] .topbar-toggle:hover,
-[data-theme="light"] .topbar-btn:hover {
-    background: rgba(148, 163, 184, 0.1);
+[data-theme="maroon"] .topbar-toggle:hover,
+[data-theme="maroon"] .topbar-btn:hover {
+    background: rgba(133, 57, 83, 0.1);
 }
 
-[data-theme="light"] .topbar-search input {
-    background: #f1f5f9;
-    border-color: rgba(148, 163, 184, 0.3);
+[data-theme="maroon"] .topbar-search input {
+    background: #3a2a35;
+    border-color: rgba(133, 57, 83, 0.2);
 }
 
-[data-theme="light"] .topbar-user:hover {
-    background: rgba(148, 163, 184, 0.08);
+[data-theme="maroon"] .topbar-user:hover {
+    background: rgba(133, 57, 83, 0.08);
 }
 
-[data-theme="light"] .login-page::before {
+[data-theme="maroon"] .login-page::before {
     background:
-        radial-gradient(ellipse at 30% 20%, rgba(14, 165, 233, 0.06) 0%, transparent 50%),
-        radial-gradient(ellipse at 70% 80%, rgba(99, 102, 241, 0.04) 0%, transparent 50%);
+        radial-gradient(ellipse at 30% 20%, rgba(133, 57, 83, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(97, 45, 83, 0.06) 0%, transparent 50%);
 }
 
-[data-theme="light"] .topbar-search.mobile-visible {
-    background: rgba(255, 255, 255, 0.97);
+[data-theme="maroon"] .topbar-search.mobile-visible {
+    background: rgba(44, 44, 44, 0.97);
 }
