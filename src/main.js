@@ -22,6 +22,10 @@ import { renderAssessmentsPage } from './pages/assessments.js';
 import { renderForgotPassword } from './pages/forgot_password.js';
 import { renderResetPassword } from './pages/reset_password.js';
 import { renderSetPassword } from './pages/set_password.js';
+import { injectSpeedInsights } from '@vercel/speed-insights';
+
+// ─── Initialize Vercel Speed Insights ───
+injectSpeedInsights();
 
 // ─── Handle Supabase Auth Callback (magic link / email confirmation) ───
 // Supabase puts auth tokens in the URL hash (#access_token=...).
