@@ -38,22 +38,22 @@ export async function renderDashboard(container) {
   `;
 
   try {
-    // Fetch personalized dashboard data from backend with an 8-second timeout
+    // Fetch routine non-blocking with 15-second timeout
     const fetchRoutineWithTimeout = Promise.race([
       apiGetRoutine(),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('Routine fetch timeout')), 8000))
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Routine fetch timeout')), 15000))
     ]);
 
     const [routineRes] = await Promise.all([
       fetchRoutineWithTimeout.catch((err) => {
         console.warn('[Dashboard] Routine fetch failed or timed out:', err);
-        return { routine: [], batch: '24', department: 'Mechanical' };
+        return { success: true, routine: [], batch: user?.batch || '24', department: user?.department || 'Mechanical' };
       })
     ]);
 
     const routine = routineRes.routine || [];
-    const batch = routineRes.batch || '24';
-    const dept = routineRes.department || 'Mechanical';
+    const batch = routineRes.batch || user?.batch || '24';
+    const dept = routineRes.department || user?.department || 'Mechanical';
 
     const widgetArea = document.getElementById('widget-area');
     if (!widgetArea) return;

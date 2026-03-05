@@ -5,7 +5,6 @@ import { showToast } from '../utils/ui.js';
 export function renderSetPassword() {
     const user = getUser();
     if (!user) {
-        // If they somehow got here without a session, boot them to login
         navigate('/login');
         return;
     }
@@ -14,38 +13,31 @@ export function renderSetPassword() {
 
     app.innerHTML = `
         <div class="login-page">
-            <div class="login-container">
-                <div class="login-logo">
-                    <img src="/logo.webp" alt="CUET Course Helper Logo" style="width: 64px; height: 64px; margin-bottom: 1rem; border-radius: 12px;" onerror="this.src='/vite.svg'" />
-                    <h1 style="color: var(--text-primary); margin-bottom: 0.5rem; font-size: 1.5rem;">Welcome!</h1>
-                    <p style="color: var(--text-tertiary); font-size: 0.9rem; line-height: 1.4;">
-                        You have successfully authenticated via Magic Link.<br>
-                        Please set a permanent password for future logins.
-                    </p>
+            <div class="login-card">
+                <div class="login-logo" style="background: transparent; box-shadow: none;">
+                    <img src="/cuet_logo.png" alt="CUET Logo" style="width: 80px; height: auto; margin-bottom: 1rem; border-radius: 12px;" onerror="this.src='/vite.svg'" />
                 </div>
+                <h1 class="login-title">Welcome!</h1>
+                <p class="login-subtitle" style="margin-bottom: var(--space-lg);">
+                    Set a permanent password for future logins.
+                </p>
 
-                <form id="set-password-form" class="login-form">
+                <form id="set-password-form">
                     <div class="form-group">
-                        <label for="sp-password">New Password</label>
-                        <div class="input-icon-wrapper">
-                            <i class="fas fa-lock input-icon"></i>
-                            <input type="password" id="sp-password" class="form-input" placeholder="Min. 6 characters" required minlength="6" />
-                        </div>
+                        <label class="form-label" for="sp-password">New Password</label>
+                        <input type="password" id="sp-password" class="form-input" placeholder="Min. 6 characters" required minlength="6" />
                     </div>
                     
                     <div class="form-group">
-                        <label for="sp-confirm">Confirm Password</label>
-                        <div class="input-icon-wrapper">
-                            <i class="fas fa-check-double input-icon"></i>
-                            <input type="password" id="sp-confirm" class="form-input" placeholder="Match new password" required minlength="6" />
-                        </div>
+                        <label class="form-label" for="sp-confirm">Confirm Password</label>
+                        <input type="password" id="sp-confirm" class="form-input" placeholder="Match new password" required minlength="6" />
                     </div>
 
-                    <button type="submit" id="sp-btn" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem; font-size: 1rem; padding: 12px;">
-                        Set Password & Continue
+                    <button type="submit" id="sp-btn" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: var(--space-md); font-size: var(--font-base); padding: 12px;">
+                        <i class="fas fa-lock"></i> Set Password & Continue
                     </button>
                     
-                    <button type="button" id="sp-skip-btn" class="btn btn-ghost" style="width: 100%; justify-content: center; margin-top: 0.5rem;">
+                    <button type="button" id="sp-skip-btn" class="btn btn-ghost" style="width: 100%; justify-content: center; margin-top: var(--space-sm);">
                         Skip for now (Go to Dashboard)
                     </button>
                 </form>
@@ -81,7 +73,6 @@ export function renderSetPassword() {
             const res = await apiResetPassword(password);
             if (res.success) {
                 showToast('Password set successfully!', 'success');
-                // The session is already active, so just navigate them to dashboard
                 navigate('/dashboard');
             } else {
                 throw new Error(res.error || 'Failed to set password');
@@ -90,7 +81,11 @@ export function renderSetPassword() {
             console.error('Password set error:', error);
             showToast(error.message, 'error');
             submitBtn.disabled = false;
-            submitBtn.innerHTML = 'Set Password & Continue';
+            submitBtn.innerHTML = '<i class="fas fa-lock"></i> Set Password & Continue';
         }
     });
+
+    // Enter key support
+    pwdInput.addEventListener('keydown', e => { if (e.key === 'Enter') confirmInput.focus(); });
+    confirmInput.addEventListener('keydown', e => { if (e.key === 'Enter') form.dispatchEvent(new Event('submit')); });
 }
