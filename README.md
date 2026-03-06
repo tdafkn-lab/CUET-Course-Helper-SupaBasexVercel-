@@ -208,4 +208,6 @@ Environment variables (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GOOG
 
 ## 📄 License
 
-This project is private and maintained by the CUET Course Helper team.
+This project is private and maintained by the Tahomid Asif Khan
+Mechanical Engineering'24
+CUET
