@@ -38,6 +38,22 @@ export async function renderDashboard(container) {
     </div>
   `;
 
+  // --- Android App Pull-to-Refresh Control ---
+  // Only enable pull-to-refresh if the user is at the very top of the dashboard
+  const updateAndroidSwipeRefresh = () => {
+    if (window.Android && window.Android.enableSwipeRefresh) {
+      window.Android.enableSwipeRefresh(container.scrollTop <= 5);
+    }
+  };
+
+  if (container._androidScrollListener) {
+    container.removeEventListener('scroll', container._androidScrollListener);
+  }
+  container._androidScrollListener = updateAndroidSwipeRefresh;
+  container.addEventListener('scroll', container._androidScrollListener);
+  updateAndroidSwipeRefresh(); // initial check
+  // -------------------------------------------
+
   try {
     // Fetch routine non-blocking with 15-second timeout
     const fetchRoutineWithTimeout = Promise.race([

@@ -19,6 +19,11 @@ export function navigate(path, forceRerender = false) {
     const currentSearch = window.location.search;
     const fullCurrent = currentPath + currentSearch;
 
+    // Disable Android Pull-to-refresh on every new navigation by default
+    if (window.Android && window.Android.enableSwipeRefresh) {
+        window.Android.enableSwipeRefresh(false);
+    }
+
     // Check if path is literally the same
     if (fullCurrent === path && forceRerender && handleRoute) {
         // Same route — force re-render without history change
