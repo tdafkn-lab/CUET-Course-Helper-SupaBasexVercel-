@@ -53,11 +53,41 @@ export function createPDFViewer() {
   overlay.addEventListener('click', closeViewer);
 
   // Fullscreen
-  panel.querySelector('#pdf-fullscreen').addEventListener('click', () => {
-    if (panel.style.width === '100%') {
-      panel.style.width = '';
-    } else {
+  const fullscreenBtn = panel.querySelector('#pdf-fullscreen');
+  const fullscreenIcon = fullscreenBtn.querySelector('i');
+
+  fullscreenBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      if (panel.requestFullscreen) {
+        panel.requestFullscreen();
+      } else if (panel.webkitRequestFullscreen) { /* Safari */
+        panel.webkitRequestFullscreen();
+      } else if (panel.msRequestFullscreen) { /* IE11 */
+        panel.msRequestFullscreen();
+      }
+
+      // Also expand visually in DOM as fallback for browsers that don't support full API well
       panel.style.width = '100%';
+      fullscreenIcon.classList.replace('fa-expand', 'fa-compress');
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) { /* Safari */
+        document.webkitExitFullscreen();
+      } else if (document.msExitFullscreen) { /* IE11 */
+        document.msExitFullscreen();
+      }
+
+      panel.style.width = '';
+      fullscreenIcon.classList.replace('fa-compress', 'fa-expand');
+    }
+  });
+
+  // Listen for native escape key exits to reset icon
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      panel.style.width = '';
+      fullscreenIcon.classList.replace('fa-compress', 'fa-expand');
     }
   });
 
